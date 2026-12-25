@@ -196,9 +196,10 @@
         .popover-backdrop.show { display: block; }
 
         @media (max-width: 480px) {
+            body:not(.controls-hidden) { padding-bottom: 230px; }
             .control-group { border: none !important; background: transparent !important; padding: 2px !important; }
             .row { gap: 2px !important; margin-bottom: 2px !important; }
-            #controls { padding: 3px !important; }
+            #controls { padding: 3px 3px 32px !important; }
         }
 
         /* --- FULLSCREEN STYLES --- */
@@ -222,6 +223,7 @@
             border-right: 3px solid var(--accent);
             padding-right: 10px;
         }
+        .trans-note { display: block; font-size: 0.8em; font-family: Arial, Helvetica, sans-serif; font-style: normal; color: var(--accent); direction: ltr; }
         .eng-btn-active { color: #22c55e !important; font-weight: bold; }
 
         /* Hamburger Menu */
@@ -237,6 +239,7 @@
 
         /* Collapsible Controls */
         .controls-toggle { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 1001; background: var(--accent); color: #fff; border: none; border-radius: 8px 8px 0 0; padding: 2px 20px; font-size: 1.2rem; cursor: pointer; line-height: 1; }
+        #controls { padding-bottom: 32px !important; } /* room for the toggle tab */
         #controls.collapsed { display: none !important; }
         #controls.collapsed + .controls-toggle { bottom: 0; }
         body.controls-hidden { padding-bottom: 30px; }
@@ -374,7 +377,7 @@
                 <button id="ui-prev-surah" onclick="navSurah(-1)">« السابق</button>
                 <label id="ui-surah-label" style="margin-left:5px; margin-right:5px; font-weight:bold;">السورة:</label>
                 <select id="surah-select" title="اختر سورة" onchange="changeSurah(this.value)" style="width:160px">
-                <option value="1">1. الفاتحة</option><option value="2">2. البقرة</option><option value="3">3. آل عمران</option><option value="4">4. النساء</option><option value="5">5. المائدة</option><option value="6">6. الأنعام</option><option value="7">7. الأعراف</option><option value="8">8. الأنفال</option><option value="9">9. التوبة</option><option value="10">10. يونس</option><option value="11">11. هود</option><option value="12">12. يوسف</option><option value="13">13. الرعد</option><option value="14">14. إبراهيم</option><option value="15">15. الحجر</option><option value="16">16. النحل</option><option value="17">17. الإسراء</option><option value="18">18. الكهف</option><option value="19">19. مريم</option><option value="20">20. طه</option><option value="21">21. الأنبياء</option><option value="22">22. الحج</option><option value="23">23. المؤمنون</option><option value="24">24. النور</option><option value="25">25. الفرقان</option><option value="26">26. الشعراء</option><option value="27">27. النمل</option><option value="28">28. القصص</option><option value="29">29. العنكبوت</option><option value="30">30. الروم</option><option value="31">31. لقمان</option><option value="32">32. السجدة</option><option value="33">33. الأحزاب</option><option value="34">34. سبأ</option><option value="35">35. فاطر</option><option value="36">36. يس</option><option value="37">37. الصافات</option><option value="38">38. ص</option><option value="39">39. الزمر</option><option value="40">40. غافر</option><option value="41">41. فصلت</option><option value="42">42. الشورى</option><option value="43">43. الزخرف</option><option value="44">44. الدخان</option><option value="45">45. الجاثية</option><option value="46">46. الأحقاف</option><option value="47">47. محمد</option><option value="48">48. الفتح</option><option value="49">49. الحجرات</option><option value="50">50. ق</option><option value="51">51. الذاريات</option><option value="52">52. الطور</option><option value="53">53. النجم</option><option value="54">54. القمر</option><option value="55">55. الرحمن</option><option value="56">56. الواقعة</option><option value="57">57. الحديد</option><option value="58">58. المجادلة</option><option value="59">59. الحشر</option><option value="60">60. الممتحنة</option><option value="61">61. الصف</option><option value="62">62. الجمعة</option><option value="63">63. المنافقون</option><option value="64">64. التغابن</option><option value="65">65. الطالق</option><option value="66">66. التحريم</option><option value="67">67. الملك</option><option value="68">68. القلم</option><option value="69">69. الحاقة</option><option value="70">70. المعارج</option><option value="71">71. نوح</option><option value="72">72. الجن</option><option value="73">73. المزمل</option><option value="74">74. المدثر</option><option value="75">75. القيامة</option><option value="76">76. الإنسان</option><option value="77">77. المرسلات</option><option value="78">78. النبأ</option><option value="79">79. النازعات</option><option value="80">80. عبس</option><option value="81">81. التكوير</option><option value="82">82. الانفطار</option><option value="83">83. المطففين</option><option value="84">84. الانشقاق</option><option value="85">85. البروج</option><option value="86">86. الطارق</option><option value="87">87. الأعلى</option><option value="88">88. الغاشية</option><option value="89">89. الفجر</option><option value="90">90. البلد</option><option value="91">91. الشمس</option><option value="92">92. الليل</option><option value="93">93. الضحى</option><option value="94">94. الشرح</option><option value="95">95. التين</option><option value="96">96. العلق</option><option value="97">97. القدر</option><option value="98">98. البينة</option><option value="99">99. الزلزلة</option><option value="100">100. العاديات</option><option value="101">101. القارعة</option><option value="102">102. التكاثر</option><option value="103">103. العصر</option><option value="104">104. الهمزة</option><option value="105">105. الفيل</option><option value="106">106. قريش</option><option value="107">107. الماعون</option><option value="108">108. الكوثر</option><option value="109">109. الكافرون</option><option value="110">110. النصر</option><option value="111">111. المسد</option><option value="112">112. الإخلاص</option><option value="113">113. الفلق</option><option value="114">114. الناس</option>
+                <option value="1">1. الفاتحة</option><option value="2">2. البقرة</option><option value="3">3. آل عمران</option><option value="4">4. النساء</option><option value="5">5. المائدة</option><option value="6">6. الأنعام</option><option value="7">7. الأعراف</option><option value="8">8. الأنفال</option><option value="9">9. التوبة</option><option value="10">10. يونس</option><option value="11">11. هود</option><option value="12">12. يوسف</option><option value="13">13. الرعد</option><option value="14">14. إبراهيم</option><option value="15">15. الحجر</option><option value="16">16. النحل</option><option value="17">17. الإسراء</option><option value="18">18. الكهف</option><option value="19">19. مريم</option><option value="20">20. طه</option><option value="21">21. الأنبياء</option><option value="22">22. الحج</option><option value="23">23. المؤمنون</option><option value="24">24. النور</option><option value="25">25. الفرقان</option><option value="26">26. الشعراء</option><option value="27">27. النمل</option><option value="28">28. القصص</option><option value="29">29. العنكبوت</option><option value="30">30. الروم</option><option value="31">31. لقمان</option><option value="32">32. السجدة</option><option value="33">33. الأحزاب</option><option value="34">34. سبأ</option><option value="35">35. فاطر</option><option value="36">36. يس</option><option value="37">37. الصافات</option><option value="38">38. ص</option><option value="39">39. الزمر</option><option value="40">40. غافر</option><option value="41">41. فصلت</option><option value="42">42. الشورى</option><option value="43">43. الزخرف</option><option value="44">44. الدخان</option><option value="45">45. الجاثية</option><option value="46">46. الأحقاف</option><option value="47">47. محمد</option><option value="48">48. الفتح</option><option value="49">49. الحجرات</option><option value="50">50. ق</option><option value="51">51. الذاريات</option><option value="52">52. الطور</option><option value="53">53. النجم</option><option value="54">54. القمر</option><option value="55">55. الرحمن</option><option value="56">56. الواقعة</option><option value="57">57. الحديد</option><option value="58">58. المجادلة</option><option value="59">59. الحشر</option><option value="60">60. الممتحنة</option><option value="61">61. الصف</option><option value="62">62. الجمعة</option><option value="63">63. المنافقون</option><option value="64">64. التغابن</option><option value="65">65. الطلاق</option><option value="66">66. التحريم</option><option value="67">67. الملك</option><option value="68">68. القلم</option><option value="69">69. الحاقة</option><option value="70">70. المعارج</option><option value="71">71. نوح</option><option value="72">72. الجن</option><option value="73">73. المزمل</option><option value="74">74. المدثر</option><option value="75">75. القيامة</option><option value="76">76. الإنسان</option><option value="77">77. المرسلات</option><option value="78">78. النبأ</option><option value="79">79. النازعات</option><option value="80">80. عبس</option><option value="81">81. التكوير</option><option value="82">82. الانفطار</option><option value="83">83. المطففين</option><option value="84">84. الانشقاق</option><option value="85">85. البروج</option><option value="86">86. الطارق</option><option value="87">87. الأعلى</option><option value="88">88. الغاشية</option><option value="89">89. الفجر</option><option value="90">90. البلد</option><option value="91">91. الشمس</option><option value="92">92. الليل</option><option value="93">93. الضحى</option><option value="94">94. الشرح</option><option value="95">95. التين</option><option value="96">96. العلق</option><option value="97">97. القدر</option><option value="98">98. البينة</option><option value="99">99. الزلزلة</option><option value="100">100. العاديات</option><option value="101">101. القارعة</option><option value="102">102. التكاثر</option><option value="103">103. العصر</option><option value="104">104. الهمزة</option><option value="105">105. الفيل</option><option value="106">106. قريش</option><option value="107">107. الماعون</option><option value="108">108. الكوثر</option><option value="109">109. الكافرون</option><option value="110">110. النصر</option><option value="111">111. المسد</option><option value="112">112. الإخلاص</option><option value="113">113. الفلق</option><option value="114">114. الناس</option>
             </select>
                 <button id="ui-next-surah" onclick="navSurah(1)">التالي »</button>
             </div>
@@ -396,11 +399,17 @@
         </div>
         <div class="row">
             <div class="control-group hide-on-fs">
-                <label id="ui-reciter-label" style="margin-left:5px; margin-right:5px; font-weight:bold;">القارئ:</label><select id="reciter-select" title="اختر القارئ" style="width:160px" onchange="saveState()">
+                <label id="ui-reciter-label" style="margin-left:5px; margin-right:5px; font-weight:bold;">القارئ:</label><select id="reciter-select" title="اختر القارئ" style="width:160px" onchange="changeReciter()">
                 <option value="warsh/warsh_ibrahim_aldosary_128kbps">إبراهيم الدوسري</option>
                 <option value="warsh/warsh_yassin_al_jazaery_64kbps">ياسين الجزائري</option>
                 <option value="warsh/warsh_Abdul_Basit_128kbps">عبد الباسط عبد الصمد (ورش)</option>
             </select>
+            </div>
+            <div class="control-group hide-on-fs">
+                <label id="ui-listen-label" style="margin-left:5px; margin-right:5px; font-weight:bold;">الاستماع:</label><select id="listen-mode" title="طريقة الاستماع" onchange="changeListenMode()">
+                    <option value="ayah" id="ui-listen-ayah">آية آية</option>
+                    <option value="continuous" id="ui-listen-cont">متواصل</option>
+                </select>
             </div>
             <div style="display:none;">
                 <input type="number" id="v_start" value="1" min="1">
@@ -693,6 +702,9 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         document.getElementById('ui-prev-page').textContent = en ? '‹ Prev' : '‹ السابق';
         document.getElementById('ui-next-page').textContent = en ? 'Next ›' : 'التالي ›';
         document.getElementById('ui-reciter-label').textContent = en ? 'Reciter:' : 'القارئ:';
+        document.getElementById('ui-listen-label').textContent = en ? 'Listen:' : 'الاستماع:';
+        document.getElementById('ui-listen-ayah').textContent = en ? 'Ayah by ayah' : 'آية آية';
+        document.getElementById('ui-listen-cont').textContent = en ? 'Continuous' : 'متواصل';
         document.getElementById('ui-loop-label').innerHTML = '<input type="checkbox" id="loop-box"> ' + (en ? 'Loop' : 'تكرار');
         if (!playing) document.getElementById('play-btn').textContent = en ? '▶ Play' : '▶ تشغيل';
         document.getElementById('ui-stop-btn').textContent = en ? '⏹ Stop' : '⏹';
@@ -737,19 +749,88 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     async function fetchWordByWord(surahNum) {
         if (translationCache['wbw_' + surahNum]) return;
         try {
-            const res = await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?language=en&words=true&per_page=300&word_fields=text_uthmani,translation`);
-            if (!res.ok) throw new Error('WBW API error');
-            const json = await res.json();
+            delete translationCache['err_' + surahNum];
             const verses = {};
-            json.verses.forEach(v => {
-                verses[v.verse_number] = v.words
-                    .filter(w => w.char_type_name === 'word')
-                    .map(w => ({ ar: w.text_uthmani, en: w.translation.text }));
-            });
+            // Fetch page by page: the matching below needs every ayah of the surah
+            for (let page = 1; page; ) {
+                const res = await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?language=en&words=true&per_page=50&page=${page}&word_fields=text_uthmani,translation`);
+                if (!res.ok) throw new Error('WBW API error');
+                const json = await res.json();
+                json.verses.forEach(v => {
+                    verses[v.verse_number] = v.words
+                        .filter(w => w.char_type_name === 'word')
+                        .map(w => ({ ar: w.text_uthmani, en: w.translation.text }));
+                });
+                page = json.pagination && json.pagination.next_page;
+            }
             translationCache['wbw_' + surahNum] = verses;
         } catch (e) {
+            translationCache['err_' + surahNum] = true;
             console.error('Word-by-word fetch failed:', e);
         }
+    }
+
+    // ===== WARSH <-> HAFS AYAH MATCHING =====
+    // Translations are numbered by the Hafs (Kufan) count; this mushaf follows the Warsh (Madani) count.
+    // Match the two word by word, for lookup only: the displayed Quran text is never changed.
+    function wordKey(w) {
+        return w.replace(/[\u0670\u06E5\u06E6\u06D2]/g, '').replace(/[^\u0621-\u064A\u0671\u06CC]/g, '')
+            .replace(/[\u0621-\u0627\u0671\u0648-\u064A\u06CC\u0640]/g, '');
+    }
+    // warsh: array of ayah texts. hafs: array of ayat, each an array of words.
+    // Returns, for each Warsh ayah, the list of [hafsAyahIndex, wordIndex] it contains, or null if unsure.
+    function matchAyat(warsh, hafs) {
+        const A = [], B = [];
+        warsh.forEach((t, v) => t.split(/\s+/).forEach(w => { const k = wordKey(w); if (/[\u0621-\u064A\u0671]/.test(w)) A.push([k, v]); }));
+        hafs.forEach((ws, v) => ws.forEach((w, i) => B.push([wordKey(w), v, i])));
+        const n = A.length, m = B.length, band = Math.abs(n - m) + 60, W = 2 * band + 1;
+        const cost = new Float64Array((n + 1) * W).fill(1e9), from = new Uint8Array((n + 1) * W);
+        const at = (i, j) => i * W + (j - i + band);
+        const ok = (i, j) => j >= 0 && j <= m && Math.abs(j - i) <= band;
+        for (let i = 0; i <= n; i++) for (let j = Math.max(0, i - band); j <= Math.min(m, i + band); j++) {
+            if (!i && !j) { cost[at(0, 0)] = 0; continue; }
+            let best = 1e9, dir = 0;
+            if (i && j && ok(i - 1, j - 1)) { const a = A[i - 1][0], b = B[j - 1][0]; const c = cost[at(i - 1, j - 1)] + (a === b ? 0 : a[0] === b[0] ? 0.6 : 1.2); if (c < best) { best = c; dir = 1; } }
+            if (i && ok(i - 1, j)) { const c = cost[at(i - 1, j)] + 1; if (c < best) { best = c; dir = 2; } }
+            if (j && ok(i, j - 1)) { const c = cost[at(i, j - 1)] + 1; if (c < best) { best = c; dir = 3; } }
+            cost[at(i, j)] = best; from[at(i, j)] = dir;
+        }
+        if (cost[at(n, m)] > Math.max(3, m * 0.15)) return null;
+        const owner = new Array(m).fill(-1);
+        for (let i = n, j = m; i || j;) { const d = from[at(i, j)]; if (d === 1) { owner[j - 1] = A[i - 1][1]; i--; j--; } else if (d === 2) i--; else j--; }
+        // A Hafs word with no direct partner stays with the word next to it
+        for (let j = 0; j < m; j++) if (owner[j] < 0 && j && B[j - 1][1] === B[j][1]) owner[j] = owner[j - 1];
+        for (let j = m - 1; j >= 0; j--) if (owner[j] < 0 && j < m - 1) owner[j] = owner[j + 1];
+        const out = warsh.map(() => []);
+        owner.forEach((v, j) => { if (v >= 0) out[v].push([B[j][1], B[j][2]]); });
+        return out;
+    }
+
+    // For the surah on screen: which Hafs-numbered words belong to each displayed ayah.
+    // undefined = still loading, false = could not be matched safely (then no English is shown)
+    function ayahMap() {
+        const s = state.surah, wbw = translationCache['wbw_' + s];
+        if (translationCache['err_' + s]) return false;
+        if (!wbw || !state.data || state.data.id !== s) return undefined;
+        if (translationCache['map_' + s] === undefined) {
+            const hafs = Object.keys(wbw).map(Number).sort((a, b) => a - b).map(n => wbw[n].map(w => w.ar));
+            translationCache['map_' + s] = matchAyat(state.data.verses, hafs) || false;
+        }
+        return translationCache['map_' + s];
+    }
+
+    function englishFor(n) {
+        const s = state.surah, map = ayahMap(), text = translationCache[s], wbw = translationCache['wbw_' + s];
+        if (!map || !map[n - 1] || !map[n - 1].length) return '';
+        const words = map[n - 1], ayat = [...new Set(words.map(w => w[0]))];
+        let out = '';
+        if (text) {
+            // Displayed ayat that share one of these Hafs ayat
+            const shared = map.map((l, i) => l.some(w => ayat.includes(w[0])) ? i + 1 : 0).filter(Boolean);
+            const note = shared.length > 1 ? `<span class="trans-note">Ayat ${shared[0]}–${shared[shared.length - 1]} are translated together</span>` : '';
+            out += `<span class="verse-translation">${ayat.map(h => text[h + 1] || '').join(' ')}${note}</span>`;
+        }
+        return out + '<div class="word-by-word">' + words.map(w => `<span class="wbw-en">${wbw[w[0] + 1][w[1]].en}</span>`).join('') + '</div>';
     }
 
     let translitMode = false;
@@ -886,6 +967,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             state.chunkSize = saved.chunkSize || 'all'; 
             state.offset = saved.offset || 1;
             document.getElementById('reciter-select').value = saved.reciter || "warsh/warsh_ibrahim_aldosary_128kbps";
+            document.getElementById('listen-mode').value = saved.listenMode === 'continuous' ? 'continuous' : 'ayah';
             if(saved.theme === 'dark') document.body.classList.add('dark');
             if(saved.css) Object.keys(saved.css).forEach(k => document.documentElement.style.setProperty(k, saved.css[k]));
             document.getElementById('view-mode').value = state.chunkSize === 'all' ? 'all' : (state.chunkSize > 10 ? 'custom' : state.chunkSize);
@@ -905,6 +987,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         localStorage.setItem('warsh_state', JSON.stringify({
             surah: state.surah, chunkSize: state.chunkSize, offset: state.offset,
             reciter: document.getElementById('reciter-select').value,
+            listenMode: document.getElementById('listen-mode').value,
             theme: document.body.classList.contains('dark') ? 'dark' : 'light',
             css: {
                 '--sz': getComputedStyle(document.documentElement).getPropertyValue('--sz'),
@@ -917,7 +1000,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         }));
     }
 
-    async function changeSurah(id, skipOffsetReset) { state.surah = parseInt(id); if(englishMode) { fetchTranslation(state.surah).then(() => render()); fetchWordByWord(state.surah).then(() => render()); } if(!skipOffsetReset) state.offset = 1; document.getElementById('surah-select').value = state.surah; saveState(); await loadData(); render(); }
+    async function changeSurah(id, skipOffsetReset) { if (playing && isContinuous()) stop(); state.surah = parseInt(id); if(englishMode) { fetchTranslation(state.surah).then(() => render()); fetchWordByWord(state.surah).then(() => render()); } if(!skipOffsetReset) state.offset = 1; document.getElementById('surah-select').value = state.surah; saveState(); await loadData(); render(); preloadTimings(); }
     function navSurah(dir) { let next = state.surah + dir; if(next >= 1 && next <= 114) changeSurah(next); }
     function changeViewMode(mode) { const inp = document.getElementById('custom-chunk-input'); if (mode === 'custom') { inp.classList.add('show'); inp.focus(); } else { inp.classList.remove('show'); state.chunkSize = mode === 'all' ? 'all' : parseInt(mode); state.offset = 1; render(); } updateNavVisibility(); saveState(); }
     function setCustomChunk(val) { let n = parseInt(val); if (n && n > 0) { state.chunkSize = n; state.offset = 1; render(); updateNavVisibility(); saveState(); } }
@@ -939,6 +1022,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             if (englishMode) bismTrans += '<span class="verse-translation" style="text-align:center">In the name of Allah, the Entirely Merciful, the Especially Merciful.</span>';
             html += `<div style="text-align:center; margin-bottom:20px">${renderVerse(bism, 0, 0)}${bismTrans}</div>`; 
         }
+        if (englishMode && ayahMap() === false) html += '<div class="trans-note" style="text-align:center">English is not available for this surah right now.</div>';
         let startIdx = state.offset - 1; 
         let endIdx = state.chunkSize === 'all' ? state.data.verses.length : Math.min(startIdx + state.chunkSize, state.data.verses.length); 
         const chunk = state.data.verses.slice(startIdx, endIdx);
@@ -951,13 +1035,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
                 transHtml += `<span class="verse-translit">${transliterate(txt)}</span>`;
             }
             if (englishMode) {
-                if (translationCache[state.surah] && translationCache[state.surah][n]) {
-                    transHtml += `<span class="verse-translation">${translationCache[state.surah][n]}</span>`;
-                }
-                let wbwData = translationCache['wbw_' + state.surah];
-                if (wbwData && wbwData[n]) {
-                    transHtml += '<div class="word-by-word">' + wbwData[n].map(w => `<span class="wbw-en">${w.en}</span>`).join('') + '</div>';
-                }
+                transHtml += englishFor(n);
             }
             html += `<div class="verse" id="v${n}" onclick="pick(${n})">${renderVerse(txt, state.surah, n)} <span class="num">${n} <span class="${starClass}" onclick="toggleBM(event, ${n})">★</span></span>${transHtml}</div>`; 
         });
@@ -982,7 +1060,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     function renderBMList() { const div = document.getElementById('bm-list'); if(bookmarks.length === 0) { div.innerHTML = "لا توجد علامات مرجعية بعد."; return; } div.innerHTML = bookmarks.map((b, i) => `<div class="pop-item" onclick="jumpTo(${b.s}, ${b.v})"><span>${b.s}. ${b.name} (${b.v})</span><span style="color:red" onclick="removeBM(event, ${i})">✕</span></div>`).join(''); }
     function removeBM(e, i) { e.stopPropagation(); bookmarks.splice(i, 1); localStorage.setItem('warsh_bookmarks', JSON.stringify(bookmarks)); renderBMList(); render(); }
     async function jumpTo(s, v) { await changeSurah(s, true); if (state.chunkSize !== 'all') { const pageStart = Math.floor((v - 1) / state.chunkSize) * state.chunkSize + 1; state.offset = pageStart; } else { state.offset = v; } await render(); setTimeout(() => pick(v), 300); togglePanel('bm-panel'); }
-    function pick(n) { document.getElementById('v_start').value = n; hl(n); }
+    function pick(n) { document.getElementById('v_start').value = n; hl(n); if (contSeek && !isDevMode()) contSeek(n); }
     function hl(n) { document.querySelectorAll('.active').forEach(e=>e.classList.remove('active')); const el=document.getElementById('v'+n); if(el){el.classList.add('active'); el.scrollIntoView({behavior:'smooth', block:'center'});}}
 
     function togglePlay() {
@@ -990,13 +1068,139 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     if (!playing) { play(); } else { const btn = document.getElementById('play-btn'); if (!paused) { aud.pause(); paused = true; btn.innerText = "▶ استئناف"; btn.style.background = "#d97706"; } else { aud.play(); paused = false; btn.innerText = "⏸ قيد التشغيل"; btn.style.background = ""; } }
 }
 
+    // Al-Fatihah: this text has 8 entries (basmala = 1) but each reciter has 7 per-ayah files, split two ways.
+    // Returns which file to play for entry a and which entries it covers, or null when there is no file.
+    const FATIHA_WITHOUT_BASMALA = ['warsh/warsh_Abdul_Basit_128kbps']; // file 1 is al-hamdu lillah
+    function ayahAudio(reciter, a) {
+        if (state.surah !== 1 || state.data.verses.length !== 8) return { file: a, covers: [a] };
+        if (FATIHA_WITHOUT_BASMALA.includes(reciter)) return a === 1 ? null : { file: a - 1, covers: [a] };
+        return a >= 7 ? { file: 7, covers: [7, 8] } : { file: a, covers: [a] }; // file 7 holds the last two
+    }
+
         async function play() { 
+    if (isContinuous()) return playContinuous();
     if(playing) return; playing=true; paused=false; stopReq=false; const btn = document.getElementById('play-btn'); const reciter = document.getElementById('reciter-select').value; const sId = String(state.surah).padStart(3,'0'); const st = document.getElementById('status'); btn.innerText = englishMode ? "⏸ Playing" : "⏸ قيد التشغيل"; btn.style.background = "";
     let loopMax = parseInt(document.getElementById('loop-count').value) || 0; let loopCurrent = 0;
-    while(true) { const start = parseInt(document.getElementById('v_start').value); const end = parseInt(document.getElementById('v_end').value); for(let a=start; a<=end; a++) { if(stopReq) break; hl(a); st.innerText = englishMode ? `Playing Ayah ${a} / ${end}` : `تشغيل آية ${a} / ${end}`; aud.src = `https://everyayah.com/data/${reciter}/${sId}${String(a).padStart(3,'0')}.mp3`; try { await new Promise((resolve) => { stopRes = resolve; aud.onended = resolve; aud.onerror = () => { console.error('Audio Err'); st.innerText = englishMode ? "Error: Audio not found" : "خطأ: الصوت غير موجود"; resolve(); }; aud.play().catch(resolve); }); } catch(e){} if(!stopReq) await new Promise(r=> { stopRes = r; setTimeout(r, 200); }); } 
+    while(true) { const start = parseInt(document.getElementById('v_start').value); const end = parseInt(document.getElementById('v_end').value); for(let a=start; a<=end; a++) { if(stopReq) break; const part = ayahAudio(reciter, a); if(!part) continue; hl(a); part.covers.forEach(n => { const el = document.getElementById('v' + n); if(el) el.classList.add('active'); }); const label = part.covers.join('-'); a = Math.max(...part.covers); st.innerText = englishMode ? `Playing Ayah ${label} / ${end}` : `تشغيل آية ${label} / ${end}`; aud.src = `https://everyayah.com/data/${reciter}/${sId}${String(part.file).padStart(3,'0')}.mp3`; try { await new Promise((resolve) => { stopRes = resolve; aud.onended = resolve; aud.onerror = () => { console.error('Audio Err'); st.innerText = englishMode ? "Error: Audio not found" : "خطأ: الصوت غير موجود"; resolve(); }; aud.play().catch(resolve); }); } catch(e){} if(!stopReq) await new Promise(r=> { stopRes = r; setTimeout(r, 200); }); } 
         if(stopReq || !document.getElementById('loop-box').checked) break; loopCurrent++; if(loopMax > 0 && loopCurrent >= loopMax) break; st.innerText = englishMode ? "Looping..." : "جاري التكرار..."; await new Promise(r=> { stopRes = r; setTimeout(r, 500); }); } 
     playing=false; paused=false; btn.innerText = englishMode ? "▶ Play" : "▶ تشغيل"; btn.style.background = ""; st.innerText = englishMode ? "Ready" : "مستعد"; 
 }
+    // ===== CONTINUOUS LISTENING =====
+    // Plays the reciter's original full-surah recording untouched (no per-ayah files, no added gaps).
+    // Audio + ayah timings: https://mp3quran.net/ar/api  ("read" = recitation id, all Warsh 'an Nafi')
+    const CONTINUOUS_SOURCES = {
+        'warsh/warsh_ibrahim_aldosary_128kbps': { base: 'https://cdn.mp3quran.net/audio/ibrahim-dosari/r1/', read: 178 },
+        'warsh/warsh_yassin_al_jazaery_64kbps': { base: 'https://cdn.mp3quran.net/audio/yassen-jazairi/r1/', read: 14 },
+        'warsh/warsh_Abdul_Basit_128kbps': { base: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r2/', read: 52 }
+    };
+    const timingCache = {};
+    let contSeek = null; // set while a continuous recitation is playing: jumps to an ayah
+
+    function isContinuous() { return document.getElementById('listen-mode').value === 'continuous'; }
+
+    function loadTimings(reciter, surah) {
+        const src = CONTINUOUS_SOURCES[reciter];
+        if (!src) return Promise.resolve([]);
+        const key = src.read + ':' + surah;
+        if (!timingCache[key]) {
+            timingCache[key] = fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${surah}&read=${src.read}`)
+                .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(list => list.filter(t => t.ayah >= 1).sort((a, b) => a.ayah - b.ayah))
+                .catch(() => { delete timingCache[key]; return []; });
+        }
+        return timingCache[key];
+    }
+
+    function preloadTimings() { if (isContinuous()) loadTimings(document.getElementById('reciter-select').value, state.surah); }
+
+    function changeListenMode() { if (playing) stop(); saveState(); preloadTimings(); }
+    function changeReciter() { if (playing && isContinuous()) stop(); saveState(); preloadTimings(); }
+
+    // Highlight the ayah being recited; turn the page when the recitation moves past it
+    function followAyah(n) {
+        const size = state.chunkSize;
+        if (size !== 'all' && (n < state.offset || n >= state.offset + size)) {
+            state.offset = Math.floor((n - 1) / size) * size + 1;
+            render();
+            saveState();
+        }
+        hl(n);
+    }
+
+    async function playContinuous() {
+        if (playing || !state.data) return;
+        playing = true; paused = false; stopReq = false;
+        const btn = document.getElementById('play-btn');
+        const st = document.getElementById('status');
+        const looping = () => document.getElementById('loop-box').checked;
+        const say = (ar, en) => englishMode ? en : ar;
+        const reciter = document.getElementById('reciter-select').value;
+        const src = CONTINUOUS_SOURCES[reciter];
+        const surah = state.surah, total = state.data.verses.length;
+        const startOf = () => parseInt(document.getElementById('v_start').value) || 1;
+        const endOf = () => parseInt(document.getElementById('v_end').value) || total;
+        const loopMax = parseInt(document.getElementById('loop-count').value) || 0;
+        const wait = ms => new Promise(r => { stopRes = r; setTimeout(r, ms); });
+        let timings = null, shown = 0, passes = 0, error = '', watcher = null;
+
+        btn.innerText = say("⏸ قيد التشغيل", "⏸ Playing");
+        btn.style.background = "";
+        st.innerText = say("جاري التحميل...", "Loading...");
+
+        // Use timings only when they match this mushaf's ayah count, so a wrong ayah is never highlighted
+        const ready = loadTimings(reciter, surah).then(list => {
+            // Al-Fatihah: this text lists the basmala as entry 1, while the timings start at the ayah after it
+            if (surah === 1 && list.length === total - 1) list = [{ start_time: 0, end_time: list[0].start_time, quiet: true }, ...list];
+            if (list.length === total) timings = list;
+        });
+        // Starting at the beginning needs no timings; starting elsewhere does
+        if (startOf() > 1) await Promise.race([ready, wait(8000)]);
+
+        const seek = ms => {
+            shown = 0;
+            if (aud.readyState >= 1) { aud.onloadedmetadata = null; aud.currentTime = ms / 1000; }
+            else aud.onloadedmetadata = () => { aud.onloadedmetadata = null; aud.currentTime = ms / 1000; };
+        };
+        contSeek = n => { if (timings) seek(timings[n - 1].start_time); };
+
+        if (!stopReq) aud.src = `${src.base}${String(surah).padStart(3, '0')}.mp3`;
+        while (!stopReq) {
+            await new Promise(resolve => {
+                stopRes = resolve;
+                aud.onended = resolve;
+                aud.onerror = () => { error = say("خطأ: تعذر تحميل التلاوة", "Error: could not load the recitation"); resolve(); };
+                const from = startOf();
+                // From ayah 1, start at 0 so the reciter's own opening is heard as recorded
+                seek(from > 1 && timings ? timings[from - 1].start_time : 0);
+                st.innerText = from > 1 && !timings ? say("التوقيت غير متاح: التشغيل من أول السورة", "No timings: playing from the start of the surah") : say("تلاوة متواصلة", "Continuous recitation");
+                aud.play().catch(e => { if (e.name !== 'AbortError') { error = error || say("اضغط تشغيل مرة أخرى", "Press Play again"); resolve(); } });
+                clearInterval(watcher);
+                watcher = setInterval(() => {
+                    if (!timings || aud.seeking || aud.paused || aud.readyState < 2) return;
+                    const now = aud.currentTime * 1000;
+                    const end = endOf();
+                    if (looping() && end < total && now >= timings[end - 1].end_time) { aud.pause(); resolve(); return; }
+                    let n = 0;
+                    while (n < total && timings[n].start_time <= now + 20) n++;
+                    if (n && n !== shown && !timings[n - 1].quiet) { shown = n; followAyah(n); st.innerText = say(`تلاوة متواصلة: آية ${n} / ${total}`, `Continuous: Ayah ${n} / ${total}`); }
+                }, 50);
+            });
+            clearInterval(watcher);
+            if (stopReq || error || !looping()) break;
+            passes++;
+            if (loopMax > 0 && passes >= loopMax) break;
+            st.innerText = say("جاري التكرار...", "Looping...");
+            await wait(500);
+        }
+        contSeek = null;
+        aud.onloadedmetadata = null;
+        aud.pause();
+        playing = false; paused = false;
+        btn.innerText = say("▶ تشغيل", "▶ Play");
+        btn.style.background = "";
+        st.innerText = error || say("مستعد", "Ready");
+    }
+
     function stop() { stopReq = true; aud.pause(); if (stopRes) stopRes(); playing = false; paused = false; const btn = document.getElementById('play-btn'); btn.innerText = englishMode ? "▶ Play" : "▶ تشغيل"; btn.style.background = ""; document.getElementById('status').innerText = englishMode ? "Ready" : "مستعد";}
     function togglePanel(id) { 
         document.querySelectorAll('.popover').forEach(p => { if(p.id !== id) p.classList.remove('show'); }); 
