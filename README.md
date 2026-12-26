@@ -28,10 +28,12 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 - Play/Pause/Resume controls
 - Loop with configurable repeat count
 - Auto-highlights the current ayah and turns the page to follow it
-- Tap an ayah during continuous playback to jump to it
+- Tap an ayah's number during continuous playback to jump to it
 - Fullscreen mode during playback (hides navigation, shows only player controls)
 
 ### English and Transliteration
+- **Tap a word** — shows its English meaning, with a button to play from that ayah. Works with English mode off
+- Words that Warsh reads differently from Hafs are marked in the card (see [Word Meanings](#word-meanings))
 - English translation (Saheeh International) and word-by-word meanings
 - English is matched to the Warsh ayah numbering, not shown by Hafs ayah number (see [Ayah Numbering](#ayah-numbering))
 - Latin transliteration
@@ -147,6 +149,15 @@ Warsh follows the Madani ayah count, while most translations follow the Hafs (Ku
 **Al-Baqarah** is stored with 286 entries: أَلَٓمِّٓ is entry 1 on its own, to follow the ayah-by-ayah audio. In the Madani count it is one ayah with the next (285 in all). Abdul Basit's files and the full-surah timings use 285, so for them entries 1 and 2 are highlighted together.
 
 **Al-Fatihah** is stored with 8 entries: the basmala is entry 1, to follow the ayah-by-ayah audio. The reciters' files split this surah differently, which `ayahAudio()` handles.
+
+## Word Meanings
+
+The word meanings come from a word list for the Hafs reading, so each Warsh word is matched to its Hafs partner first.
+
+- `WARSH_DIFF` in `index.html` lists the words that Warsh reads differently, such as مَلِكِ (Hafs: مَٰلِكِ). For these, the card shows the Hafs word and says the meaning may not match Warsh exactly
+- The list was made by comparing the two texts with code and has not been reviewed by a scholar
+- Pronunciation rules, such as يُومِنُونَ for يُؤْمِنُونَ, are not marked because the word is the same
+- Entries are `surah:ayah.word`, counted as stored in `data/`. If you add or remove a word in an ayah, update its entries
 
 ## Configuration
 
