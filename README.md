@@ -37,7 +37,7 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 - English translation (Saheeh International) under each ayah
 - English is matched to the Warsh ayah numbering, not shown by Hafs ayah number (see [Ayah Numbering](#ayah-numbering))
 - Latin transliteration
-- English labels for the main controls
+- English interface: labels, surah and reciter names, and a left-to-right layout. The Quran text stays right to left. The choice is remembered
 
 ### Navigation
 - All 114 surahs with Arabic names
@@ -47,7 +47,7 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 
 ### User Features
 - Bookmarks (saved in localStorage)
-- Dark mode
+- Dark mode, with lighter shades of the Tajweed colors so they stay readable
 - Adjustable text size, line height, word spacing, and content width
 - Tajweed legend panel explaining each color rule
 
@@ -179,6 +179,7 @@ To save your configuration to GitHub from the app, open Dev Mode → 🎨 panel 
 - **Rules** — each Tajweed category (Ghunnah, Qalqalah, Madd, etc.) with a color and detection patterns
 - **Conditions** — which letters and triggers activate each rule
 - **Sets** — letter groups used in detection (Idgham letters, Ikhfa letters, Lam Shamsiyya letters, Hamza forms)
+- **Shades** — `readableShade()` picks a lighter or darker shade of a color that is too faint on the page background. Saved colors are not changed
 - **Overrides** — per-letter color overrides at specific surah/verse/position
 
 The `detect(text)` function scans the text and returns an array of annotations `{s, e, cls}` marking start, end, and rule class. The `renderVerse()` function applies these as inline styles.
