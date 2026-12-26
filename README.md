@@ -32,7 +32,7 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 - Fullscreen mode during playback (hides navigation, shows only player controls)
 
 ### English and Transliteration
-- **Tap a word** — shows its English meaning, with a button to play from that ayah. Works with English mode off
+- **Tap a word** — shows its English meaning; works with English mode off
 - Words that Warsh reads differently from Hafs are marked in the card (see [Word Meanings](#word-meanings))
 - English translation (Saheeh International) and word-by-word meanings
 - English is matched to the Warsh ayah numbering, not shown by Hafs ayah number (see [Ayah Numbering](#ayah-numbering))
@@ -154,7 +154,7 @@ Warsh follows the Madani ayah count, while most translations follow the Hafs (Ku
 
 The word meanings come from a word list for the Hafs reading, so each Warsh word is matched to its Hafs partner first.
 
-- `WARSH_DIFF` in `index.html` lists the words that Warsh reads differently, such as مَلِكِ (Hafs: مَٰلِكِ). For these, the card shows the Hafs word and says the meaning may not match Warsh exactly
+- `WARSH_DIFF` in `index.html` lists the words that Warsh reads differently, such as مَلِكِ (Hafs: مَٰلِكِ). For these, the card adds "(based on Hafs reading)" under the meaning
 - The list was made by comparing the two texts with code and has not been reviewed by a scholar
 - Pronunciation rules, such as يُومِنُونَ for يُؤْمِنُونَ, are not marked because the word is the same
 - Entries are `surah:ayah.word`, counted as stored in `data/`. If you add or remove a word in an ayah, update its entries
