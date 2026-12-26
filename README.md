@@ -18,11 +18,23 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 | 🟠 Orange (bold) | Special (Warsh-specific) | خاص |
 
 ### Audio Playback
-- Three Warsh reciters: Ibrahim Al-Dosary, Yassin Al-Jazaery, Abdul Basit
+- 10 Warsh reciters, each with all 114 surahs (see [Reciters](#reciters))
+- Two listening modes:
+  - **Ayah by ayah** (آية آية) — plays a separate file for each ayah
+  - **Continuous** (متواصل) — plays the reciter's original full-surah recording, with no added gaps
+- The reciter menu shows only the reciters available in the chosen mode
+- Automatic next surah (السورة التالية تلقائيًا)
 - Play/Pause/Resume controls
 - Loop with configurable repeat count
-- Auto-highlights the current ayah during playback
+- Auto-highlights the current ayah and turns the page to follow it
+- Tap an ayah during continuous playback to jump to it
 - Fullscreen mode during playback (hides navigation, shows only player controls)
+
+### English and Transliteration
+- English translation (Saheeh International) and word-by-word meanings
+- English is matched to the Warsh ayah numbering, not shown by Hafs ayah number (see [Ayah Numbering](#ayah-numbering))
+- Latin transliteration
+- English labels for the main controls
 
 ### Navigation
 - All 114 surahs with Arabic names
@@ -44,6 +56,30 @@ A built-in Dev Mode for customizing the Tajweed engine:
 - **Colors tab** — change the color of any Tajweed rule, add custom rules
 - **GitHub tab** — save your configuration directly to a GitHub repository as `tajweed-config.json`
 - Export configuration as JSON
+
+## Reciters
+
+| Reciter | Ayah by ayah | Continuous |
+|---------|:---:|:---:|
+| Ibrahim Al-Dosari | ✓ | ✓ |
+| Yassin Al-Jazaery | ✓ | ✓ |
+| Abdul Basit Abdul Samad | ✓ | ✓ |
+| Mahmoud Khalil Al-Husary | | ✓ |
+| Omar Al-Qazabri | | ✓ |
+| Laayoun El Kouchi | | ✓ |
+| Rachid Belalia | | ✓ |
+| Mohammad Saayed | | ✓ |
+| Abdelmoujib Benkirane | | ✓ |
+| Mustapha Gharbi | | ✓ |
+
+To add a full-surah reciter, add an entry to `CONTINUOUS_SOURCES` in `index.html` and a matching `<option>` in the reciter menu:
+
+```js
+'mp3quran/80': { base: 'https://cdn.mp3quran.net/audio/omar-kazabri/r1/', read: 80 }
+```
+
+- `base` — folder holding `001.mp3` to `114.mp3`
+- `read` — MP3Quran recitation id, used to load the ayah timings for highlighting
 
 ## File Structure
 
@@ -82,15 +118,29 @@ Each file in `data/` is a JSON object:
 
 ```json
 {
-  "name_ar": "الفاتحة",
-  "name_en": "Al-Fatiha",
+  "id": 106,
+  "name_ar": "قُرَيش",
+  "name_en": "Quraish",
   "verses": [
-    "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
-    "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",
+    "لِّإِيلَٰفِ قُرَيْشٍ",
+    "اِيلَٰفِهِمْ رِحْلَةَ اَ۬لشِّتَآءِ وَالصَّيْفِۖ",
     "..."
   ]
 }
 ```
+
+`verses` holds one string per ayah, in the Warsh (Madani) count.
+
+## Ayah Numbering
+
+Warsh follows the Madani ayah count, while most translations follow the Hafs (Kufan) count. For example, Quraysh has 5 ayat in Warsh and 4 in Hafs.
+
+- `matchAyat()` in `index.html` compares the Warsh and Hafs texts word by word to find which English belongs to each ayah. The displayed Quran text is never changed.
+- When one translation covers two ayat, both show it with a note.
+- If a surah cannot be matched safely, no English is shown for it.
+- Ayah highlighting in continuous mode is used only when the timings match the number of ayat in the surah file.
+
+**Al-Fatihah** is stored with 8 entries: the basmala is entry 1, to follow the ayah-by-ayah audio. The reciters' files split this surah differently, which `ayahAudio()` handles.
 
 ## Configuration
 
@@ -102,6 +152,8 @@ The app loads configuration from two sources (in order):
 Configuration includes rule colors, bold settings, detection patterns, letter overrides, condition letters, and letter sets.
 
 To save your configuration to GitHub from the app, open Dev Mode → 🎨 panel → GitHub tab, enter your token and repo details, and click Save.
+
+> **Note:** the token is stored unencrypted in this browser's `localStorage`. Use a fine-grained token limited to this repository, and do not save it on a shared device.
 
 ## Engine Overview
 
@@ -126,6 +178,17 @@ This app includes support for Warsh-specific markers and rules:
 ## Browser Support
 
 Modern browsers (Chrome, Firefox, Safari, Edge). Works on mobile with responsive controls.
+
+Audio, English and ayah timings are loaded from the internet and need a connection.
+
+## Sources and Credits
+
+| Content | Source |
+|---------|--------|
+| Ayah-by-ayah audio | [EveryAyah](https://everyayah.com) |
+| Full-surah audio and ayah timings | [MP3Quran API](https://mp3quran.net/ar/api) |
+| English translation (Saheeh International) | [Al Quran Cloud](https://alquran.cloud/api) |
+| Word-by-word meanings | [Quran.com API](https://api-docs.quran.com) |
 
 ## License
 
