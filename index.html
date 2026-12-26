@@ -21,9 +21,10 @@
             --ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', Arial, sans-serif;
         }
         body.dark {
-            --bg: #17202e; --panel: #0f1622; --field: #1d2838; --text: #f4f1ea; --muted: #b9c0cb;
-            --accent: #fbbf24; --on-accent: #1c1917; --border: #35425a; --field-border: #7d8ba3;
-            --active-bg: #2b3850; --word-bg: #6b5316; --danger: #fca5a5; --ok: #86efac;
+            --bg: #121212; --panel: #1c1c1c; --field: #2a2a2a; --text: #f7f5f0; --muted: #cfcac0;
+            --accent: #ffc94d; --on-accent: #161616; --border: #4a4a4a; --field-border: #9a958b;
+            --active-bg: #262219; --word-bg: #403408; --danger: #ffb4b4; --ok: #90eeb0;
+            color-scheme: dark;
         }
 
         * { font-variant-numeric: lining-nums tabular-nums; box-sizing: border-box; }
@@ -32,6 +33,8 @@
         header, #controls, .popover, .mobile-menu, .modal, .letter-popup, .dev-banner { font-family: var(--ui); }
         button, select, input { font-family: inherit; font-size: 1rem; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--field-border); background: var(--field); color: var(--text); }
         button { cursor: pointer; }
+        .popover, .mobile-menu { font-size: calc(1rem + var(--menu-fs-offset, 0rem)); }
+        .popover button, .popover select, .popover input, .mobile-menu button { font-size: 1em !important; }
         input::placeholder { color: var(--muted); opacity: 1; }
         input[type="checkbox"], input[type="range"] { accent-color: var(--accent); padding: 0; }
         :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -57,7 +60,7 @@
         .verse.active { background: var(--active-bg); box-shadow: 0 0 0 3px var(--active-bg); border-radius: 6px; }
         .ayah-end { white-space: nowrap; margin: 0 4px; }
         .num { display: inline-block; min-width: 2.1em; padding: 0 0.45em; line-height: 1.95; text-align: center; font-family: Arial, sans-serif; font-size: 15px; font-weight: 600; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 2em; vertical-align: middle; cursor: pointer; word-spacing: 0; }
-        .bm-icon { font-family: Arial, sans-serif; font-size: 18px; padding: 6px; color: var(--field-border); cursor: pointer; vertical-align: middle; }
+        .bm-icon { font-family: Arial, sans-serif; font-size: 18px; padding: 6px; color: var(--muted); cursor: pointer; vertical-align: middle; }
         .bm-icon.saved { color: var(--accent); }
         /* With a translation, each ayah is its own block and the English sits under it */
         .with-trans .verse { display: block; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: start; }
@@ -69,7 +72,8 @@
 
         /* Tap a word: meaning card */
         .w { cursor: pointer; }
-        .w.on { background: var(--word-bg); border-radius: 6px; }
+        .w.on { background: var(--word-bg); box-shadow: 0 0 0 2px var(--accent); border-radius: 6px; }
+        body.dark .verse.active { box-shadow: 0 0 0 3px var(--active-bg), 0 0 0 4px #6b5a2a; }
         #word-card { display: none; position: fixed; left: 50%; transform: translateX(-50%); width: min(94vw, 460px); background: var(--panel); color: var(--text); border: 2px solid var(--accent); border-radius: 14px; padding: 10px 48px 14px; z-index: 1002; box-shadow: 0 6px 24px rgba(0,0,0,0.3); text-align: center; }
         #word-card.show { display: block; }
         #wc-ar { font-size: 2rem; line-height: 1.8; direction: rtl; }
@@ -130,7 +134,17 @@
         .popover-backdrop.show { display: block; }
         .pop-item { padding: 12px 4px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
         .pop-item .snip { display: block; font-family: 'Amiri', serif; font-size: 1.1rem; color: var(--muted); direction: rtl; }
-        .typo-row { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; }
+        .typo-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .typo-row output { color: var(--accent); font-weight: 700; direction: ltr; }
+        .typo-head { display: flex; justify-content: space-between; gap: 10px; }
+        /* Sliders and A-/A+ go small to large, left to right, in both languages */
+        .slide { direction: ltr; display: flex; align-items: center; gap: 10px; }
+        .slide input { flex: 1; min-width: 0; height: 32px; margin: 0; direction: ltr; }
+        .slide button { width: 44px; min-height: 40px; padding: 0; font-weight: 700; flex: none; }
+        #typo-panel:not(.trans) .trans-only { display: none; }
+        /* The text stays visible and undimmed while it is being adjusted */
+        .popover-backdrop.clear { background: transparent; }
+        @media (max-width: 768px) { #typo-panel { max-height: 52vh; } .wide-only { display: none !important; } }
         .legend-row { display: flex; align-items: center; gap: 14px; padding: 5px 0; }
         .legend-row b { width: 40px; flex: none; text-align: center; font-family: 'Amiri', serif; font-size: 1.7rem; line-height: 1.5; }
         .btn-danger-solid { background: #b91c1c; border-color: #b91c1c; color: #fff; }
@@ -244,18 +258,18 @@
     </div>
     <div id="bm-panel" class="popover"><h3 style="margin-top:0" id="ui-bm-title">العلامات المرجعية</h3><div id="bm-list">لا توجد علامات مرجعية بعد.</div></div>
     <div id="typo-panel" class="popover">
-        <div class="typo-row"><span class="typo-label" id="ui-sz-label">حجم النص</span><input type="range" min="20" max="70" value="32" oninput="updateSetting('sz', this.value+'px')"></div>
-        <div class="typo-row"><span class="typo-label" id="ui-lh-label">ارتفاع السطر</span><input type="range" min="1.5" max="4.0" step="0.1" value="2.8" oninput="updateSetting('lh', this.value)"></div>
-        <div class="typo-row"><span class="typo-label" id="ui-ws-label">المسافة بين الكلمات</span><input type="range" min="0" max="20" value="0" oninput="updateSetting('ws', this.value+'px')"></div>
-        <div class="typo-row"><span class="typo-label" id="ui-mw-label">عرض المحتوى</span><input type="range" min="400" max="1200" value="800" oninput="updateSetting('max-w', this.value+'px')"></div>
-        <div class="typo-row"><span class="typo-label" id="ui-tsz-label">حجم الترجمة</span><input type="range" min="10" max="28" value="14" oninput="updateSetting('trans-sz', this.value+'px')"></div>
-        <div class="typo-row"><span class="typo-label" id="ui-tfont-label">خط الترجمة</span><select onchange="updateSetting('trans-font', this.value)" style="width:100%"><option value="Arial, Helvetica, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Courier New', monospace">Courier New</option><option value="Tahoma, sans-serif">Tahoma</option></select></div>
-    
-        <div class="typo-row"><span class="typo-label" id="ui-menusz-label"></span><div class="line"><button onclick="changeMenuFont(-0.05)" style="flex:1">A−</button><button onclick="changeMenuFont(0.05)" style="flex:1">A+</button></div></div>
-        <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:15px;">
-            <button id="ui-clear-cache" class="btn-danger-solid" onclick="localStorage.removeItem('tajweed_rules_config'); localStorage.removeItem('tajweed_conditions_config'); localStorage.removeItem('tajweed_overrides'); localStorage.removeItem('quran_state'); window.location.reload(true);" style="width:100%">مسح الذاكرة المؤقتة</button>
-        </div>
-</div>
+        <h3 id="ui-typo-title"></h3>
+        <div class="typo-row"><div class="typo-head"><span id="ui-sz-label"></span><output id="out-sz"></output></div><div class="slide"><button onclick="stepSetting('sz', -1)">−</button><input type="range" id="set-sz" aria-labelledby="ui-sz-label" min="20" max="70" step="1" oninput="changeSetting('sz', this.value)"><button onclick="stepSetting('sz', 1)">+</button></div></div>
+        <div class="typo-row"><div class="typo-head"><span id="ui-lh-label"></span><output id="out-lh"></output></div><div class="slide"><button onclick="stepSetting('lh', -1)">−</button><input type="range" id="set-lh" aria-labelledby="ui-lh-label" min="1.5" max="4" step="0.1" oninput="changeSetting('lh', this.value)"><button onclick="stepSetting('lh', 1)">+</button></div></div>
+        <div class="typo-row"><div class="typo-head"><span id="ui-ws-label"></span><output id="out-ws"></output></div><div class="slide"><button onclick="stepSetting('ws', -1)">−</button><input type="range" id="set-ws" aria-labelledby="ui-ws-label" min="0" max="20" step="1" oninput="changeSetting('ws', this.value)"><button onclick="stepSetting('ws', 1)">+</button></div></div>
+        <div class="typo-row wide-only"><div class="typo-head"><span id="ui-mw-label"></span><output id="out-max-w"></output></div><div class="slide"><button onclick="stepSetting('max-w', -1)">−</button><input type="range" id="set-max-w" aria-labelledby="ui-mw-label" min="400" max="1200" step="20" oninput="changeSetting('max-w', this.value)"><button onclick="stepSetting('max-w', 1)">+</button></div></div>
+        <div class="typo-row trans-only"><div class="typo-head"><span id="ui-tsz-label"></span><output id="out-trans-sz"></output></div><div class="slide"><button onclick="stepSetting('trans-sz', -1)">−</button><input type="range" id="set-trans-sz" aria-labelledby="ui-tsz-label" min="12" max="28" step="1" oninput="changeSetting('trans-sz', this.value)"><button onclick="stepSetting('trans-sz', 1)">+</button></div></div>
+        <div class="typo-row trans-only"><span id="ui-tfont-label"></span><select id="set-trans-font" aria-labelledby="ui-tfont-label" onchange="updateSetting('trans-font', this.value)" style="width:100%"><option value="Arial, Helvetica, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Courier New', monospace">Courier New</option><option value="Tahoma, sans-serif">Tahoma</option></select></div>
+        <div class="typo-row"><div class="typo-head"><span id="ui-menusz-label"></span><output id="out-menu"></output></div><div class="slide"><button onclick="stepSetting('menu', -1)">−</button><input type="range" id="set-menu" aria-labelledby="ui-menusz-label" min="80" max="140" step="5" oninput="changeSetting('menu', this.value)"><button onclick="stepSetting('menu', 1)">+</button></div></div>
+        <button id="ui-reset-display" onclick="resetDisplay()" style="width:100%; margin-top:6px"></button>
+        <button id="ui-clear-cache" class="btn-danger-solid" onclick="clearSavedFiles()" style="width:100%; margin-top:10px"></button>
+        <button id="ui-typo-close" onclick="closeAllPanels()" style="width:100%; margin-top:10px"></button>
+    </div>
 
     <div id="popover-backdrop" class="popover-backdrop" onclick="closeAllPanels()"></div>
     <div id="display">اختر سورة...</div>
@@ -447,7 +461,9 @@
     let bookmarks = [], fullQuranCache = null, playing = false, stopReq = false, paused = false, stopRes = null;
     const aud = new Audio();
     let selectedLetter = null;
-        // Mapping from Condition Triggers to Rule Patterns
+        let menuFsOffset = parseFloat(localStorage.getItem('menu_fs_offset')) || 0;
+    document.documentElement.style.setProperty('--menu-fs-offset', menuFsOffset + 'rem');
+    // Mapping from Condition Triggers to Rule Patterns
     const TRIGGER_PATTERN_MAP = {
         qalqalah: {
             'sukun': ['withSukun'],
@@ -629,7 +645,8 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             'ui-legend-title': ['أحكام التجويد', 'Tajweed Rules'], 'ui-legend-close': ['إغلاق', 'Close'],
             'ui-sz-label': ['حجم النص', 'Arabic text size'], 'ui-lh-label': ['ارتفاع السطر', 'Line height'], 'ui-ws-label': ['المسافة بين الكلمات', 'Word spacing'],
             'ui-mw-label': ['عرض المحتوى', 'Content width'], 'ui-tsz-label': ['حجم الترجمة', 'Translation size'], 'ui-tfont-label': ['خط الترجمة', 'Translation font'],
-            'ui-menusz-label': ['حجم نص القوائم', 'Menu text size'], 'ui-clear-cache': ['مسح الذاكرة المؤقتة', 'Clear cache']
+            'ui-menusz-label': ['حجم نص القوائم', 'Menu text size'], 'ui-clear-cache': ['مسح الذاكرة المؤقتة', 'Clear cache'],
+            'ui-typo-title': ['إعدادات العرض', 'Display settings'], 'ui-reset-display': ['استعادة الإعدادات الافتراضية', 'Reset to default'], 'ui-typo-close': ['إغلاق', 'Close']
         };
         for (const id in text) document.getElementById(id).textContent = say(...text[id]);
         const menu = { search: ['البحث', 'Search'], bm: ['العلامات', 'Bookmarks'], typo: ['إعدادات العرض', 'Display settings'], legend: ['أحكام التجويد', 'Tajweed rules'], theme: ['الوضع الليلي', 'Dark mode'], fs: ['شاشة كاملة', 'Full screen'], eng: ['English', 'العربية'], translit: ['النطق اللاتيني', 'Transliteration'] };
@@ -1257,6 +1274,8 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     function togglePanel(id) { 
         document.querySelectorAll('.popover').forEach(p => { if(p.id !== id) p.classList.remove('show'); }); 
         if (id === 'legend-panel') renderLegend();
+        if (id === 'typo-panel') { closeWord(); syncDisplay(); }
+        document.getElementById('popover-backdrop').classList.toggle('clear', id === 'typo-panel');
         const panel = document.getElementById(id);
         panel.classList.toggle('show');
         const backdrop = document.getElementById('popover-backdrop');
@@ -1270,6 +1289,40 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     function toggleFullScreen() { if (!document.fullscreenElement) { document.documentElement.requestFullscreen(); document.body.classList.add('is-fullscreen'); } else { if (document.exitFullscreen) document.exitFullscreen(); document.body.classList.remove('is-fullscreen'); } }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { document.body.classList.remove('is-fullscreen'); } else { document.body.classList.add('is-fullscreen'); } });
     function updateSetting(prop, val) { document.documentElement.style.setProperty('--'+prop, val); saveState(); }
+
+    // Display settings. unit: added for CSS, def: starting value
+    const DISPLAY = { sz: { unit: 'px', def: 32 }, lh: { unit: '', def: 2.8 }, ws: { unit: 'px', def: 0 }, 'max-w': { unit: 'px', def: 800 }, 'trans-sz': { unit: 'px', def: 16 }, menu: { unit: '%', def: 100 } };
+    function changeSetting(k, value) {
+        const el = document.getElementById('set-' + k), v = Math.min(+el.max, Math.max(+el.min, +(+value).toFixed(1)));
+        if (k === 'menu') { menuFsOffset = v / 100 - 1; document.documentElement.style.setProperty('--menu-fs-offset', menuFsOffset + 'rem'); localStorage.setItem('menu_fs_offset', menuFsOffset); }
+        else updateSetting(k, v + DISPLAY[k].unit);
+        el.value = v;
+        document.getElementById('out-' + k).textContent = v + DISPLAY[k].unit;
+    }
+    function stepSetting(k, dir) { const el = document.getElementById('set-' + k); changeSetting(k, +el.value + dir * +el.step); }
+    // Shows what is really in use, including settings saved on an earlier visit
+    function syncDisplay() {
+        const css = getComputedStyle(document.documentElement);
+        for (const k in DISPLAY) {
+            const saved = k === 'menu' ? Math.round((1 + menuFsOffset) * 100) : parseFloat(css.getPropertyValue('--' + k)), v = Number.isFinite(saved) ? saved : DISPLAY[k].def;
+            document.getElementById('set-' + k).value = v;
+            document.getElementById('out-' + k).textContent = document.getElementById('set-' + k).value + DISPLAY[k].unit;
+        }
+        const font = css.getPropertyValue('--trans-font').trim(), select = document.getElementById('set-trans-font');
+        select.value = [...select.options].some(o => o.value === font) ? font : select.options[0].value;
+        document.getElementById('typo-panel').classList.toggle('trans', englishMode || translitMode);
+    }
+    function resetDisplay() {
+        for (const k in DISPLAY) changeSetting(k, DISPLAY[k].def);
+        updateSetting('trans-font', document.getElementById('set-trans-font').options[0].value);
+        syncDisplay();
+    }
+    // Removes the downloaded copies of the app, text and audio. Bookmarks, settings and colors stay.
+    async function clearSavedFiles() {
+        if (!confirm(say('سيتم حذف الملفات المحفوظة للاستخدام دون اتصال، ثم إعادة التحميل. العلامات والإعدادات لن تتغير.', 'This deletes files saved for offline use, then reloads. Bookmarks and settings stay.'))) return;
+        if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+        location.reload();
+    }
 
     function toggleMobileMenu() {
         document.getElementById('mobile-menu').classList.toggle('show');
@@ -1300,9 +1353,6 @@ window.togglePlay = async function() {
     if (!playing) { play(); } else { const btn = document.getElementById('play-btn'); if (!paused) { aud.pause(); paused = true; btn.innerText = englishMode ? "▶ Resume" : "▶ استئناف"; btn.style.background = ""; } else { aud.play(); paused = false; btn.innerText = englishMode ? "⏸ Pause" : "⏸ إيقاف مؤقت"; btn.style.background = ""; } }
 };
 
-let menuFsOffset = parseFloat(localStorage.getItem('menu_fs_offset')) || 0;
-document.documentElement.style.setProperty('--menu-fs-offset', menuFsOffset + 'rem');
-function changeMenuFont(step) { menuFsOffset += step; document.documentElement.style.setProperty('--menu-fs-offset', menuFsOffset + 'rem'); localStorage.setItem('menu_fs_offset', menuFsOffset); }
 
     </script>
 </body>
