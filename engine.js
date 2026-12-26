@@ -601,6 +601,34 @@ function boldStyle(text, i) {
   return lamAlif ? ' -webkit-text-stroke: 0.03em currentColor;' : ' font-weight: bold;';
 }
 
+// Readable shades. The saved colors never change: this only picks a lighter or darker shade of the
+// same hue when a color is too faint on the page background. Colors that are clear enough stay as they are.
+const THEME_CONTRAST = { light: { bg: '#fffcf2', min: 3.5 }, dark: { bg: '#17202e', min: 5.5 } };
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function readableShade(hex, theme) {
+  const { bg, min } = THEME_CONTRAST[theme], back = luminance(bg);
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255);
+  const max = Math.max(r, g, b), low = Math.min(r, g, b), d = max - low;
+  let l = (max + low) / 2;
+  const sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  const hue = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  for (let c = hex; ; l += theme === 'dark' ? 0.01 : -0.01) {
+    if (c !== hex || l < 0 || l > 1) {
+      const a = sat * Math.min(l, 1 - l), f = n => { const k = (n + hue * 2) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+      c = '#' + f(0) + f(8) + f(4);
+    }
+    const x = luminance(c);
+    if ((Math.max(x, back) + 0.05) / (Math.min(x, back) + 0.05) >= min || l <= 0 || l >= 1) return c;
+    if (c === hex) c = '';
+  }
+}
+function colorVar(color) {
+  return /^#[0-9a-f]{6}$/i.test(color) ? `var(--c${color.slice(1).toLowerCase()}, ${color})` : color;
+}
+
 // 5. Apply with inline styles
 function applyWithColors(text, rules, surahNum, verseNum, editMode) {
   if (!rules || rules.length === 0) return text;
@@ -631,11 +659,11 @@ function applyWithColors(text, rules, surahNum, verseNum, editMode) {
       
       let style = '';
       if (override) {
-        style = `color: ${override.color};${override.bold ? ' font-weight: bold;' : ''}`;
+        style = `color: ${colorVar(override.color)};${override.bold ? ' font-weight: bold;' : ''}`;
       } else if (cls) {
         const rule = tajweedRules.find(r => r.id === cls);
         if (rule) {
-          style = `color: ${rule.color};${rule.bold ? (cls === 'tj-madd-jaiz' ? boldStyle(text, i) : ' font-weight: bold;') : ''}`;
+          style = `color: ${colorVar(rule.color)};${rule.bold ? (cls === 'tj-madd-jaiz' ? boldStyle(text, i) : ' font-weight: bold;') : ''}`;
         }
       }
       
@@ -656,7 +684,7 @@ function applyWithColors(text, rules, surahNum, verseNum, editMode) {
       const endIdx = getEnd(text, i);
       const rule = tajweedRules.find(r => r.id === 'tj-madd-jaiz');
       const unit = text.slice(i, endIdx);
-      out += rule ? `<span style="color: ${rule.color};${rule.bold ? ' font-weight: bold;' : ''}">${unit}</span>` : unit;
+      out += rule ? `<span style="color: ${colorVar(rule.color)};${rule.bold ? ' font-weight: bold;' : ''}">${unit}</span>` : unit;
       i = endIdx - 1;
     } else {
       out += c;
@@ -881,7 +909,9 @@ function generateDynamicCSS() {
   tajweedRules.forEach(rule => {
     css += `.${rule.id} { color: ${rule.color} !important;${rule.bold ? ' font-weight: bold;' : ''} }\n`;
   });
-  return css;
+  const colors = [...new Set([...tajweedRules, ...letterOverrides].map(x => x.color).filter(c => /^#[0-9a-f]{6}$/i.test(c)).map(c => c.toLowerCase()))];
+  const shades = theme => colors.map(c => `--c${c.slice(1)}: ${readableShade(c, theme)};`).join(' ');
+  return css + `:root { ${shades('light')} }\nbody.dark { ${shades('dark')} }\n`;
 }
 
 function injectDynamicCSS() {
@@ -992,6 +1022,7 @@ window.getRules = getRules;
 window.getOverrides = getOverrides;
 window.injectDynamicCSS = injectDynamicCSS;
 window.generateDynamicCSS = generateDynamicCSS;
+window.colorVar = colorVar;
 window.updateRulePattern = updateRulePattern;
 window.isPatternEnabled = isPatternEnabled;
 window.getConditions = getConditions;
