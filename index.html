@@ -62,8 +62,8 @@
         .num { display: inline-block; min-width: 2.1em; padding: 0 0.45em; line-height: 1.95; text-align: center; font-family: Arial, sans-serif; font-size: 15px; font-weight: 600; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 2em; vertical-align: middle; cursor: pointer; word-spacing: 0; }
         .bm-icon { font-family: Arial, sans-serif; font-size: 18px; padding: 6px; color: var(--muted); cursor: pointer; vertical-align: middle; }
         .bm-icon.saved { color: var(--accent); }
-        /* With a translation, each ayah is its own block and the English sits under it */
-        .with-trans .verse { display: block; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: start; }
+        /* One ayah per line: chosen in the display settings, and always with a translation */
+        .with-trans .verse, .by-line .verse { display: block; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: start; }
         .verse-translation, .verse-translit { display: block; direction: ltr; text-align: left; font-family: var(--trans-font, Arial, Helvetica, sans-serif); font-size: var(--trans-sz, 1rem); line-height: 1.6; word-spacing: normal; margin: 0 0 6px; }
         .verse-translation { color: var(--text); }
         .verse-translit { color: var(--accent); }
@@ -163,7 +163,7 @@
             header > div.tools:first-of-type { display: none; }
             .hamburger { display: block; }
             #display { padding: 18px 12px; }
-            .with-trans .verse { padding: 8px 6px; }
+            .with-trans .verse, .by-line .verse { padding: 8px 6px; }
             .popover { top: auto; bottom: 0; left: 0; right: 0; width: 100%; max-height: 75vh; border-radius: 16px 16px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); animation: slideUp 0.25s ease-out; }
             .popover-backdrop { background: rgba(0,0,0,0.45); }
             .modal { width: 95vw !important; max-height: 85vh !important; }
@@ -259,6 +259,7 @@
     <div id="bm-panel" class="popover"><h3 style="margin-top:0" id="ui-bm-title">العلامات المرجعية</h3><div id="bm-list">لا توجد علامات مرجعية بعد.</div></div>
     <div id="typo-panel" class="popover">
         <h3 id="ui-typo-title"></h3>
+        <div class="typo-row"><span id="ui-flow-label"></span><select id="set-flow" aria-labelledby="ui-flow-label" onchange="setAyahLayout(this.value)" style="width:100%"><option value="flow" id="ui-flow-on"></option><option value="line" id="ui-flow-off"></option></select><small id="ui-flow-note" class="trans-only" style="color:var(--muted)"></small></div>
         <div class="typo-row"><div class="typo-head"><span id="ui-sz-label"></span><output id="out-sz"></output></div><div class="slide"><button onclick="stepSetting('sz', -1)">−</button><input type="range" id="set-sz" aria-labelledby="ui-sz-label" min="20" max="70" step="1" oninput="changeSetting('sz', this.value)"><button onclick="stepSetting('sz', 1)">+</button></div></div>
         <div class="typo-row"><div class="typo-head"><span id="ui-lh-label"></span><output id="out-lh"></output></div><div class="slide"><button onclick="stepSetting('lh', -1)">−</button><input type="range" id="set-lh" aria-labelledby="ui-lh-label" min="1.5" max="4" step="0.1" oninput="changeSetting('lh', this.value)"><button onclick="stepSetting('lh', 1)">+</button></div></div>
         <div class="typo-row"><div class="typo-head"><span id="ui-ws-label"></span><output id="out-ws"></output></div><div class="slide"><button onclick="stepSetting('ws', -1)">−</button><input type="range" id="set-ws" aria-labelledby="ui-ws-label" min="0" max="20" step="1" oninput="changeSetting('ws', this.value)"><button onclick="stepSetting('ws', 1)">+</button></div></div>
@@ -646,6 +647,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             'ui-sz-label': ['حجم النص', 'Arabic text size'], 'ui-lh-label': ['ارتفاع السطر', 'Line height'], 'ui-ws-label': ['المسافة بين الكلمات', 'Word spacing'],
             'ui-mw-label': ['عرض المحتوى', 'Content width'], 'ui-tsz-label': ['حجم الترجمة', 'Translation size'], 'ui-tfont-label': ['خط الترجمة', 'Translation font'],
             'ui-menusz-label': ['حجم نص القوائم', 'Menu text size'], 'ui-clear-cache': ['مسح الذاكرة المؤقتة', 'Clear cache'],
+            'ui-flow-label': ['ترتيب الآيات', 'Ayah layout'], 'ui-flow-on': ['متتابعة كالمصحف', 'Continuous, like a mushaf'], 'ui-flow-off': ['كل آية في سطر', 'Each ayah on its own line'], 'ui-flow-note': ['مع الترجمة تبدأ كل آية في سطر جديد', 'With a translation, each ayah is always on its own line'],
             'ui-typo-title': ['إعدادات العرض', 'Display settings'], 'ui-reset-display': ['استعادة الإعدادات الافتراضية', 'Reset to default'], 'ui-typo-close': ['إغلاق', 'Close']
         };
         for (const id in text) document.getElementById(id).textContent = say(...text[id]);
@@ -979,6 +981,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             fillReciters(saved.reciter);
             document.getElementById('auto-next').checked = !!saved.autoNext;
             englishMode = !!saved.english;
+            if (saved.ayahLayout === 'line') ayahLayout = 'line';
             if(saved.theme === 'dark') document.body.classList.add('dark');
             if(saved.css) Object.keys(saved.css).forEach(k => document.documentElement.style.setProperty(k, saved.css[k]));
             document.getElementById('view-mode').value = state.chunkSize === 'all' ? 'all' : (state.chunkSize > 10 ? 'custom' : state.chunkSize);
@@ -1002,6 +1005,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             listenMode: document.getElementById('listen-mode').value,
             autoNext: document.getElementById('auto-next').checked,
             english: englishMode,
+            ayahLayout: ayahLayout,
             theme: document.body.classList.contains('dark') ? 'dark' : 'light',
             css: {
                 '--sz': getComputedStyle(document.documentElement).getPropertyValue('--sz'),
@@ -1054,6 +1058,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             html += `<div class="verse" id="v${n}" onclick="tapAyah(event, ${n})">${wrapWords(renderVerse(txt, state.surah, n))} <span class="ayah-end"><span class="num">${n}</span><span class="${starClass}" role="button" onclick="toggleBM(event, ${n})">${isSaved ? '★' : '☆'}</span></span>${transHtml}</div>`; 
         });
         div.classList.toggle('with-trans', englishMode || translitMode);
+        div.classList.toggle('by-line', ayahLayout === 'line');
         div.innerHTML = html; 
         if (openWord) drawWord();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1290,6 +1295,15 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { document.body.classList.remove('is-fullscreen'); } else { document.body.classList.add('is-fullscreen'); } });
     function updateSetting(prop, val) { document.documentElement.style.setProperty('--'+prop, val); saveState(); }
 
+    // 'flow': ayat follow each other as in a printed mushaf. 'line': every ayah starts on a new line
+    let ayahLayout = 'flow';
+    function setAyahLayout(v) {
+        ayahLayout = v === 'line' ? 'line' : 'flow';
+        document.getElementById('set-flow').value = ayahLayout;
+        document.getElementById('display').classList.toggle('by-line', ayahLayout === 'line');
+        saveState();
+    }
+
     // Display settings. unit: added for CSS, def: starting value
     const DISPLAY = { sz: { unit: 'px', def: 32 }, lh: { unit: '', def: 2.8 }, ws: { unit: 'px', def: 0 }, 'max-w': { unit: 'px', def: 800 }, 'trans-sz': { unit: 'px', def: 16 }, menu: { unit: '%', def: 100 } };
     function changeSetting(k, value) {
@@ -1308,6 +1322,9 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
             document.getElementById('set-' + k).value = v;
             document.getElementById('out-' + k).textContent = document.getElementById('set-' + k).value + DISPLAY[k].unit;
         }
+        const layout = document.getElementById('set-flow'), translated = englishMode || translitMode;
+        layout.disabled = translated;
+        layout.value = translated ? 'line' : ayahLayout;
         const font = css.getPropertyValue('--trans-font').trim(), select = document.getElementById('set-trans-font');
         select.value = [...select.options].some(o => o.value === font) ? font : select.options[0].value;
         document.getElementById('typo-panel').classList.toggle('trans', englishMode || translitMode);
@@ -1315,6 +1332,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
     function resetDisplay() {
         for (const k in DISPLAY) changeSetting(k, DISPLAY[k].def);
         updateSetting('trans-font', document.getElementById('set-trans-font').options[0].value);
+        setAyahLayout('flow');
         syncDisplay();
     }
     // Removes the downloaded copies of the app, text and audio. Bookmarks, settings and colors stay.
