@@ -14,9 +14,9 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 | 🔵 Dark Blue (bold) | Heavy Letters / Ra Heavy | تفخيم / ر تفخيم |
 | 🔵 Cyan | Ra Light | ر ترقيق |
 | 🔴 Red | Madd | مد |
-| 🟣 Purple | Madd Ja'iz Munfasil | مد جائز منفصل |
+| 🟠 Orange (bold) | Madd Ja'iz (2, 4 or 6 counts): badal, and before the last letter when stopping | مد جائز |
 | ⚪ Gray | Silent Letters | ساكن |
-| 🟠 Orange (bold) | Special (Warsh-specific) | خاص |
+| 🟡 Amber (bold) | Special (Warsh-specific) | خاص |
 
 ### Audio Playback
 - 10 Warsh reciters (see [Reciters](#reciters))
@@ -178,7 +178,7 @@ This app includes support for Warsh-specific markers and rules:
 
 - Explicit Ghunnah/Ikhfa markers (U+065E `ٞ` and U+065F `ٗ`)
 - Madd sign detection (U+0653 `ٓ`)
-- Madd ja'iz munfasil: a madd sign at the end of a word when the next word starts with a hamza. Includes silat ha' and silat mim (لَهُمُۥٓ أَ…), the joined forms يَٰٓأَيُّهَا and هَٰٓؤُلَآءِ, and the end of an ayah when continuing to the next
+- Madd ja'iz: the long vowel or leen letter just before the last letter of an ayah, which may be read as 2, 4 or 6 counts when stopping; and madd badal (ءَامَنُواْ), including words where Warsh drops the hamza (اَ۬لَاخِرَةِ). The words Warsh reads with 2 counts only, such as إِسْرَآءِيلَ and قُرْءَان, are left out. It is applied last and never replaces another rule's color
 - Superscript Waw/Ya Madd handling via customized Madd letters field
 - Warsh dot marker (U+06EC)
 
