@@ -46,6 +46,9 @@ const DEFAULT_RULES = [
   { id: 'tj-madd', name: 'Madd', nameAr: 'مد', color: '#dc2626', defaultColor: '#dc2626', bold: false,
     patterns: { beforeHamza: true, beforeSukun: true, beforeShadda: true, withMaddSign: true }
   },
+  { id: 'tj-madd-jaiz', name: 'Madd Ja\'iz (2, 4 or 6)', nameAr: 'مد جائز', color: '#ea580c', defaultColor: '#ea580c', bold: true,
+    patterns: { aridSukun: true, aridLeen: true, badal: true }
+  },
   { id: 'tj-silent', name: 'Silent', nameAr: 'ساكن', color: '#9ca3af', defaultColor: '#9ca3af', bold: false,
     patterns: { lamShamsiyya: true, idghamNoGhunnah: true, noonIdgham: true, meemIdgham: true }
   },
@@ -250,6 +253,76 @@ function hasTanween(t, i) {
 
 function getTanween(t, i) {
   return getDiac(t, i).find(x => TANWEEN.includes(x));
+}
+
+// Madd Ja'iz (2, 4 or 6 counts): the madd or leen letter just before the last letter of an ayah,
+// because stopping gives that last letter a temporary sukun (تَعْبُدُونَ).
+// Returns { i, type } or null.
+function findMaddJaiz(t) {
+  let last = t.length - 1;
+  while (last >= 0 && !isLtr(t[last])) last--;
+  if (last < 1) return null;
+  const c = t[last];
+  if ('اىيوےآٱ'.includes(c) || getHamzaLetters().includes(c)) return null; // ends in a long vowel, or a hamza (own rule)
+  if (c !== 'ة' && hasAny(t, last, [TANWEEN_FATH, '\u0657'])) return null; // stops on an alif instead
+  const p = prevL(t, last);
+  if (!p || /\s/.test(t.slice(p.i, last))) return null;
+  if (hasAny(t, p.i, [ALIF_KHANJARIA, '\u06E5', '\u06E6'])) return { i: p.i, type: 'aridSukun' };
+  if (!'اويى'.includes(p.c) || has(t, p.i, SHADDA) || hasVowel(t, p.i)) return null;
+  const before = prevL(t, p.i);
+  const leen = p.c !== 'ا' && before && has(t, before.i, FATHA);
+  return { i: p.i, type: leen ? 'aridLeen' : 'aridSukun' };
+}
+
+// Madd Badal (2, 4 or 6 counts in Warsh, tariq al-Azraq): a madd letter after a hamza in the same word.
+// Returns the positions to color. Left out, because they are 2 counts only:
+//   the ya of إِسْرَآءِيلَ, a hamza after a sound sakin letter (قُرْءَان، مَسْـُٔولاً), the alif of tanween,
+//   a madd after hamzat al-wasl, يُوَ۬اخِذُ, and ءَالِدُ / ءَامِنتُم (question forms); also عَاداً اَ۬لُّاول۪ىٰ, which is disputed.
+const NAQL_ALIF = /^[وفب]*(?:ال|لل)(?:اخرة|اخر|اخرين|ايت|اية|اثمين|افلين|اصال|امرون|اكلين|امنين|الهة|ازفة|افاق|ان)$/;
+function findMaddBadal(t) {
+  const out = [];
+  const words = [...t.matchAll(/\S+/g)];
+  const VOWELLED = /[\u064B-\u0653\u0656\u0657\u065E]/;
+  words.forEach((m, wi) => {
+    const w = m[0], o = m.index;
+    const marksEnd = k => { let e = k; while (e < w.length && isDiac(w[e])) e++; return e; };
+    const nextWasl = words[wi + 1] && /^ا[\u064B-\u0650]*\u06EC/.test(words[wi + 1][0]);
+
+    // 1. The hamza is written
+    if (!/^ءَالِدُ|^ءَالَٰنَ|^ءَامِنتُم/.test(w)) for (let k = 0; k < w.length; k++) {
+      const seat = w[k] === '\u0654' || w[k] === '\u0655'; // small hamza over a letter or a tatweel
+      if (!seat && !'ءأإؤئ'.includes(w[k])) continue;
+      let base = k;
+      if (seat) while (base > 0 && isDiac(w[base])) base--;
+      const e = marksEnd(k + 1), marks = w.slice(base + 1, e);
+      let q = base - 1;
+      while (q >= 0 && !isLtr(w[q])) q--;
+      if (q >= 0 && !'اويىے'.includes(w[q]) && w.slice(q + 1, base + 1).includes(SUKUN)) continue; // قُرْءَان
+      if (seat && w[base] !== '\u0640' && marks.includes('\u0670')) continue; // فَادَّٰرَٰٔتُمْ: the hamza is sakin
+      if (/[\u0670\u06E5\u06E6\u06E7]/.test(marks)) { if (!marks.includes(MADD_SIGN)) out.push(o + base); continue; }
+      const n = w[e], nEnd = marksEnd(e + 1);
+      if (!n || VOWELLED.test(w.slice(e + 1, nEnd))) continue;
+      const long = /[\u064E\u06EA]/.test(marks) ? 'اى' : marks.includes(DAMMA) ? 'و' : marks.includes(KASRA) ? 'يےى' : '';
+      if (!long.includes(n)) continue;
+      if (/سر[اآ]?ءيل/.test(w.replace(/[^\u0621-\u064A]/g, '')) && n === 'ي') continue; // إِسْرَآءِيلَ
+      if (nextWasl && !/[\u0621-\u064A\u06D2]/.test(w.slice(nEnd))) continue; // رَءَا اَ۬لْقَمَرَ: the alif is dropped
+      out.push(o + e);
+    }
+
+    // 2. Warsh drops the hamza or moves its vowel to the letter before; the madd keeps the same three lengths
+    let x;
+    if (/^ا\u0670(?!\u0653)/.test(w)) out.push(o); // اٰمَنَ
+    else if (/^ا\u064F?\u06DF?و/.test(w)) { const e = w.indexOf('و'); if (!VOWELLED.test(w.slice(e + 1, marksEnd(e + 1)))) out.push(o + e); } // ا۟وتِيَ
+    else if (/^ا\u0650[يے]/.test(w)) { if (!VOWELLED.test(w.slice(3, marksEnd(3)))) out.push(o + 2); } // اِيمَٰنُهَا
+    else if (/^ا[\u064E\u06DF]{1,2}(?:لَ$|لِهَةٗ|يَةٗ)/.test(w)) out.push(o); // جَآءَ ا۟لَ
+    else if ((x = w.match(/ل\u064Fاو|ل\u0650اي/))) { const e = x.index + 3; if (!VOWELLED.test(w.slice(e + 1, marksEnd(e + 1)))) out.push(o + e); } // اَ۬لُاول۪ىٰ، اِ۬لِايمَٰنِ
+    else {
+      const bare = w.replace(/[^\u0621-\u064A]/g, '').replace(/\u0640/g, '');
+      if (NAQL_ALIF.test(bare) && (x = w.match(/ل\u064Eا/))) out.push(o + x.index + 2); // اَ۬لَاخِرَةِ
+      else if (/^[وف]?الن$/.test(bare) && !w.includes(MADD_SIGN) && (x = w.match(/ل\u064E\u0670/))) out.push(o + x.index); // اَ۬لَٰنَ
+    }
+  });
+  return out;
 }
 
 // 3. Detection Function
@@ -480,6 +553,15 @@ function detect(t) {
       }
     }
   }
+
+  // ===== MADD JA'IZ (2, 4 or 6) =====
+  // Added last, and only on a letter that no other rule has colored.
+  const jaiz = findMaddJaiz(t);
+  const orange = jaiz && isPatternEnabled('tj-madd-jaiz', jaiz.type) ? [jaiz.i] : [];
+  if (isPatternEnabled('tj-madd-jaiz', 'badal')) orange.push(...findMaddBadal(t));
+  orange.forEach(i => {
+    if (!a.some(r => i >= r.s && i < r.e)) a.push({ s: i, e: getEnd(t, i), cls: 'tj-madd-jaiz' });
+  });
   
   return a;
 }
@@ -509,6 +591,14 @@ function apply(text, rules) {
   }
   if (currentClass) out += '</span>';
   return out;
+}
+
+// A bold font on the alif of lam-alif (لَآ) would split the joined shape into two letters,
+// so there the letter is thickened with an outline in its own color instead (madd ja'iz only).
+function boldStyle(text, i) {
+  const p = prevL(text, i);
+  const lamAlif = 'اأإآٱ'.includes(text[i]) && p && p.c === 'ل' && getEnd(text, p.i) === i;
+  return lamAlif ? ' -webkit-text-stroke: 0.03em currentColor;' : ' font-weight: bold;';
 }
 
 // 5. Apply with inline styles
@@ -545,7 +635,7 @@ function applyWithColors(text, rules, surahNum, verseNum, editMode) {
       } else if (cls) {
         const rule = tajweedRules.find(r => r.id === cls);
         if (rule) {
-          style = `color: ${rule.color};${rule.bold ? ' font-weight: bold;' : ''}`;
+          style = `color: ${rule.color};${rule.bold ? (cls === 'tj-madd-jaiz' ? boldStyle(text, i) : ' font-weight: bold;') : ''}`;
         }
       }
       
@@ -561,6 +651,12 @@ function applyWithColors(text, rules, surahNum, verseNum, editMode) {
       }
       
       letterIndex++;
+      i = endIdx - 1;
+    } else if (c === '\u0640' && charClasses[i] === 'tj-madd-jaiz') {
+      const endIdx = getEnd(text, i);
+      const rule = tajweedRules.find(r => r.id === 'tj-madd-jaiz');
+      const unit = text.slice(i, endIdx);
+      out += rule ? `<span style="color: ${rule.color};${rule.bold ? ' font-weight: bold;' : ''}">${unit}</span>` : unit;
       i = endIdx - 1;
     } else {
       out += c;
@@ -758,7 +854,13 @@ function getConfig() {
 }
 
 function setConfig(config) {
-  if (config.rules) tajweedRules = config.rules;
+  if (config.rules) {
+    tajweedRules = config.rules;
+    // A config saved before a rule existed must not switch that rule off: add missing built-in rules
+    DEFAULT_RULES.forEach((rule, idx) => {
+      if (!tajweedRules.some(x => x.id === rule.id)) tajweedRules.splice(idx, 0, JSON.parse(JSON.stringify(rule)));
+    });
+  }
   if (config.overrides) letterOverrides = config.overrides;
   if (config.conditions) tajweedConditions = config.conditions;
   if (config.sets) tajweedSets = config.sets;
