@@ -145,6 +145,7 @@
             .row { gap: 4px !important; margin-bottom: 4px !important; justify-content: center; }
             .control-group { padding: 4px !important; gap: 4px !important; border-radius: 6px; }
             #surah-select, #reciter-select { width: 115px !important; }
+            #auto-next { height: 18px !important; }
             #view-mode { width: 65px !important; }
             .big-btn { padding: 0 10px !important; height: 32px !important; }
             #play-btn { height: 32px !important; padding: 0 8px !important; }
@@ -196,7 +197,7 @@
         .popover-backdrop.show { display: block; }
 
         @media (max-width: 480px) {
-            body:not(.controls-hidden) { padding-bottom: 230px; }
+            body:not(.controls-hidden) { padding-bottom: 270px; }
             .control-group { border: none !important; background: transparent !important; padding: 2px !important; }
             .row { gap: 2px !important; margin-bottom: 2px !important; }
             #controls { padding: 3px 3px 32px !important; }
@@ -403,6 +404,13 @@
                 <option value="warsh/warsh_ibrahim_aldosary_128kbps">إبراهيم الدوسري</option>
                 <option value="warsh/warsh_yassin_al_jazaery_64kbps">ياسين الجزائري</option>
                 <option value="warsh/warsh_Abdul_Basit_128kbps">عبد الباسط عبد الصمد (ورش)</option>
+                <option value="mp3quran/120">محمود خليل الحصري</option>
+                <option value="mp3quran/80">عمر القزابري</option>
+                <option value="mp3quran/16">العيون الكوشي</option>
+                <option value="mp3quran/27">رشيد بلعالية</option>
+                <option value="mp3quran/134">محمد سايد</option>
+                <option value="mp3quran/10920">عبد المجيب بنكيران</option>
+                <option value="mp3quran/10926">مصطفى غربي</option>
             </select>
             </div>
             <div class="control-group hide-on-fs">
@@ -410,6 +418,7 @@
                     <option value="ayah" id="ui-listen-ayah">آية آية</option>
                     <option value="continuous" id="ui-listen-cont">متواصل</option>
                 </select>
+                <label style="margin-left:5px; font-weight:bold; white-space:nowrap;" title="الانتقال إلى السورة التالية عند انتهاء السورة"><input type="checkbox" id="auto-next" onchange="saveState()"> <span id="ui-auto-next">السورة التالية تلقائيًا</span></label>
             </div>
             <div style="display:none;">
                 <input type="number" id="v_start" value="1" min="1">
@@ -704,6 +713,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         document.getElementById('ui-reciter-label').textContent = en ? 'Reciter:' : 'القارئ:';
         document.getElementById('ui-listen-label').textContent = en ? 'Listen:' : 'الاستماع:';
         document.getElementById('ui-listen-ayah').textContent = en ? 'Ayah by ayah' : 'آية آية';
+        document.getElementById('ui-auto-next').textContent = en ? 'Auto next surah' : 'السورة التالية تلقائيًا';
         document.getElementById('ui-listen-cont').textContent = en ? 'Continuous' : 'متواصل';
         document.getElementById('ui-loop-label').innerHTML = '<input type="checkbox" id="loop-box"> ' + (en ? 'Loop' : 'تكرار');
         if (!playing) document.getElementById('play-btn').textContent = en ? '▶ Play' : '▶ تشغيل';
@@ -966,8 +976,10 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             state.surah = saved.surah || 1; 
             state.chunkSize = saved.chunkSize || 'all'; 
             state.offset = saved.offset || 1;
-            document.getElementById('reciter-select').value = saved.reciter || "warsh/warsh_ibrahim_aldosary_128kbps";
-            document.getElementById('listen-mode').value = saved.listenMode === 'continuous' ? 'continuous' : 'ayah';
+            const known = ALL_RECITERS.some(r => r.value === saved.reciter);
+            document.getElementById('listen-mode').value = saved.listenMode === 'continuous' || (known && !hasAyahFiles(saved.reciter)) ? 'continuous' : 'ayah';
+            fillReciters(saved.reciter);
+            document.getElementById('auto-next').checked = !!saved.autoNext;
             if(saved.theme === 'dark') document.body.classList.add('dark');
             if(saved.css) Object.keys(saved.css).forEach(k => document.documentElement.style.setProperty(k, saved.css[k]));
             document.getElementById('view-mode').value = state.chunkSize === 'all' ? 'all' : (state.chunkSize > 10 ? 'custom' : state.chunkSize);
@@ -988,6 +1000,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             surah: state.surah, chunkSize: state.chunkSize, offset: state.offset,
             reciter: document.getElementById('reciter-select').value,
             listenMode: document.getElementById('listen-mode').value,
+            autoNext: document.getElementById('auto-next').checked,
             theme: document.body.classList.contains('dark') ? 'dark' : 'light',
             css: {
                 '--sz': getComputedStyle(document.documentElement).getPropertyValue('--sz'),
@@ -1009,7 +1022,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
 
     async function loadData() {
         document.getElementById('status').innerText = "Loading data...";
-        try { const res = await fetch(`data/${state.surah}.json?v=${new Date().getTime()}`); if(!res.ok) throw new Error("File not found"); state.data = await res.json(); document.getElementById('surah-title').innerText = `${state.surah}. ${state.data.name_ar} (${state.data.name_en})`; document.getElementById('status').innerText = "Ready"; } catch(e) { document.getElementById('display').innerHTML = `<div style="color:red;text-align:center">Error: ${e.message}</div>`; }
+        try { const wanted = state.surah; const res = await fetch(`data/${wanted}.json?v=${new Date().getTime()}`); if(!res.ok) throw new Error("File not found"); const data = await res.json(); data.id = wanted; state.data = data; document.getElementById('surah-title').innerText = `${state.surah}. ${state.data.name_ar} (${state.data.name_en})`; document.getElementById('status').innerText = "Ready"; } catch(e) { document.getElementById('display').innerHTML = `<div style="color:red;text-align:center">Error: ${e.message}</div>`; }
     }
 
     function render() {
@@ -1080,10 +1093,12 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         async function play() { 
     if (isContinuous()) return playContinuous();
     if(playing) return; playing=true; paused=false; stopReq=false; const btn = document.getElementById('play-btn'); const reciter = document.getElementById('reciter-select').value; const sId = String(state.surah).padStart(3,'0'); const st = document.getElementById('status'); btn.innerText = englishMode ? "⏸ Playing" : "⏸ قيد التشغيل"; btn.style.background = "";
-    let loopMax = parseInt(document.getElementById('loop-count').value) || 0; let loopCurrent = 0;
-    while(true) { const start = parseInt(document.getElementById('v_start').value); const end = parseInt(document.getElementById('v_end').value); for(let a=start; a<=end; a++) { if(stopReq) break; const part = ayahAudio(reciter, a); if(!part) continue; hl(a); part.covers.forEach(n => { const el = document.getElementById('v' + n); if(el) el.classList.add('active'); }); const label = part.covers.join('-'); a = Math.max(...part.covers); st.innerText = englishMode ? `Playing Ayah ${label} / ${end}` : `تشغيل آية ${label} / ${end}`; aud.src = `https://everyayah.com/data/${reciter}/${sId}${String(part.file).padStart(3,'0')}.mp3`; try { await new Promise((resolve) => { stopRes = resolve; aud.onended = resolve; aud.onerror = () => { console.error('Audio Err'); st.innerText = englishMode ? "Error: Audio not found" : "خطأ: الصوت غير موجود"; resolve(); }; aud.play().catch(resolve); }); } catch(e){} if(!stopReq) await new Promise(r=> { stopRes = r; setTimeout(r, 200); }); } 
+    let loopMax = parseInt(document.getElementById('loop-count').value) || 0; let loopCurrent = 0; const surah = state.surah; let heard = false;
+    while(true) { const start = parseInt(document.getElementById('v_start').value); const end = parseInt(document.getElementById('v_end').value); for(let a=start; a<=end; a++) { if(stopReq) break; const part = ayahAudio(reciter, a); if(!part) continue; hl(a); part.covers.forEach(n => { const el = document.getElementById('v' + n); if(el) el.classList.add('active'); }); const label = part.covers.join('-'); a = Math.max(...part.covers); st.innerText = englishMode ? `Playing Ayah ${label} / ${end}` : `تشغيل آية ${label} / ${end}`; aud.src = `https://everyayah.com/data/${reciter}/${sId}${String(part.file).padStart(3,'0')}.mp3`; try { await new Promise((resolve) => { stopRes = resolve; aud.onended = () => { heard = true; resolve(); }; aud.onerror = () => { console.error('Audio Err'); st.innerText = englishMode ? "Error: Audio not found" : "خطأ: الصوت غير موجود"; resolve(); }; aud.play().catch(resolve); }); } catch(e){} if(!stopReq) await new Promise(r=> { stopRes = r; setTimeout(r, 200); }); } 
         if(stopReq || !document.getElementById('loop-box').checked) break; loopCurrent++; if(loopMax > 0 && loopCurrent >= loopMax) break; st.innerText = englishMode ? "Looping..." : "جاري التكرار..."; await new Promise(r=> { stopRes = r; setTimeout(r, 500); }); } 
     playing=false; paused=false; btn.innerText = englishMode ? "▶ Play" : "▶ تشغيل"; btn.style.background = ""; st.innerText = englishMode ? "Ready" : "مستعد"; 
+    // "heard": if no file could be played (offline), do not run through the surahs
+    if (!stopReq && heard && !document.getElementById('loop-box').checked && parseInt(document.getElementById('v_end').value) === state.data.verses.length) playNextSurah(surah);
 }
     // ===== CONTINUOUS LISTENING =====
     // Plays the reciter's original full-surah recording untouched (no per-ayah files, no added gaps).
@@ -1091,7 +1106,15 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     const CONTINUOUS_SOURCES = {
         'warsh/warsh_ibrahim_aldosary_128kbps': { base: 'https://cdn.mp3quran.net/audio/ibrahim-dosari/r1/', read: 178 },
         'warsh/warsh_yassin_al_jazaery_64kbps': { base: 'https://cdn.mp3quran.net/audio/yassen-jazairi/r1/', read: 14 },
-        'warsh/warsh_Abdul_Basit_128kbps': { base: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r2/', read: 52 }
+        'warsh/warsh_Abdul_Basit_128kbps': { base: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r2/', read: 52 },
+        // Full-surah recordings only (no per-ayah files)
+        'mp3quran/120': { base: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r3/', read: 120 },
+        'mp3quran/80': { base: 'https://cdn.mp3quran.net/audio/omar-kazabri/r1/', read: 80 },
+        'mp3quran/16': { base: 'https://cdn.mp3quran.net/audio/laayoun-kouchi/r1/', read: 16 },
+        'mp3quran/27': { base: 'https://cdn.mp3quran.net/audio/rachid-belalia/r1/', read: 27 },
+        'mp3quran/134': { base: 'https://cdn.mp3quran.net/audio/muhammad-saayed/r1/', read: 134 },
+        'mp3quran/10920': { base: 'https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/', read: 10920 },
+        'mp3quran/10926': { base: 'https://cdn.mp3quran.net/audio/mustapha-gharbi/r1/', read: 10926 }
     };
     const timingCache = {};
     let contSeek = null; // set while a continuous recitation is playing: jumps to an ayah
@@ -1113,8 +1136,37 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
 
     function preloadTimings() { if (isContinuous()) loadTimings(document.getElementById('reciter-select').value, state.surah); }
 
-    function changeListenMode() { if (playing) stop(); saveState(); preloadTimings(); }
-    function changeReciter() { if (playing && isContinuous()) stop(); saveState(); preloadTimings(); }
+    // Only reciters on everyayah.com ("warsh/...") have per-ayah files, so the menu lists
+    // just those in ayah-by-ayah mode and everyone in continuous mode.
+    const ALL_RECITERS = [...document.getElementById('reciter-select').options].map(o => ({ value: o.value, name: o.text }));
+    let continuousReciter = null; // full-surah reciter to return to after a spell in ayah-by-ayah mode
+    function hasAyahFiles(reciter) { return reciter.startsWith('warsh/'); }
+    function fillReciters(wanted) {
+        const list = ALL_RECITERS.filter(r => isContinuous() || hasAyahFiles(r.value));
+        const select = document.getElementById('reciter-select');
+        select.replaceChildren(...list.map(r => new Option(r.name, r.value)));
+        select.value = list.some(r => r.value === wanted) ? wanted : list[0].value;
+    }
+    function changeListenMode() {
+        if (playing) stop();
+        const current = document.getElementById('reciter-select').value;
+        if (isContinuous()) { fillReciters(continuousReciter || current); continuousReciter = null; }
+        else { if (!hasAyahFiles(current)) continuousReciter = current; fillReciters(current); }
+        saveState(); preloadTimings();
+    }
+    function changeReciter() { continuousReciter = null; if (playing && isContinuous()) stop(); saveState(); preloadTimings(); }
+
+    // Automatic next surah: called only when a surah has been played to its end
+    let autoRun = 0;
+    async function playNextSurah(finished) {
+        if (!document.getElementById('auto-next').checked || state.surah !== finished) return;
+        const run = ++autoRun, next = finished + 1;
+        if (next > 114) return;
+        await changeSurah(next);
+        // Stop pressed, another surah chosen, or the text failed to load: do not start
+        if (run !== autoRun || playing || state.surah !== next || !state.data || state.data.id !== next) return;
+        play();
+    }
 
     // Highlight the ayah being recited; turn the page when the recitation moves past it
     function followAyah(n) {
@@ -1199,9 +1251,10 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         btn.innerText = say("▶ تشغيل", "▶ Play");
         btn.style.background = "";
         st.innerText = error || say("مستعد", "Ready");
+        if (!stopReq && !error && !looping()) playNextSurah(surah);
     }
 
-    function stop() { stopReq = true; aud.pause(); if (stopRes) stopRes(); playing = false; paused = false; const btn = document.getElementById('play-btn'); btn.innerText = englishMode ? "▶ Play" : "▶ تشغيل"; btn.style.background = ""; document.getElementById('status').innerText = englishMode ? "Ready" : "مستعد";}
+    function stop() { autoRun++; stopReq = true; aud.pause(); if (stopRes) stopRes(); playing = false; paused = false; const btn = document.getElementById('play-btn'); btn.innerText = englishMode ? "▶ Play" : "▶ تشغيل"; btn.style.background = ""; document.getElementById('status').innerText = englishMode ? "Ready" : "مستعد";}
     function togglePanel(id) { 
         document.querySelectorAll('.popover').forEach(p => { if(p.id !== id) p.classList.remove('show'); }); 
         const panel = document.getElementById(id);
@@ -1232,6 +1285,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
     }
     async function loadConfigFromServer() { try { const res = await fetch('tajweed-config.json?t=' + Date.now()); if (res.ok) { const config = await res.json(); setConfig(config); console.log('Loaded config from server'); injectDynamicCSS(); if (state.data) render(); updateOverrideCount(); } } catch(e) { console.log('No server config, using localStorage'); } }
 
+    fillReciters();
     init();
     loadConfigFromServer();
     
