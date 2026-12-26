@@ -603,18 +603,22 @@ function boldStyle(text, i) {
 
 // Readable shades. The saved colors never change: this only picks a lighter or darker shade of the
 // same hue when a color is too faint on the page background. Colors that are clear enough stay as they are.
-const THEME_CONTRAST = { light: { bg: '#fffcf2', min: 3.5 }, dark: { bg: '#17202e', min: 5.5 } };
+const THEME_CONTRAST = { light: { bg: '#fffcf2', min: 5.1 }, dark: { bg: '#121212', min: 6.5 } };
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 function readableShade(hex, theme) {
-  const { bg, min } = THEME_CONTRAST[theme], back = luminance(bg);
+  const { bg } = THEME_CONTRAST[theme], back = luminance(bg);
+  let min = THEME_CONTRAST[theme].min;
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255);
   const max = Math.max(r, g, b), low = Math.min(r, g, b), d = max - low;
   let l = (max + low) / 2;
-  const sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  let sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  if (theme === 'dark' && sat > 0.6) sat = 1; // keeps red red and blue blue when they are lightened
   const hue = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  if (theme === 'dark' && hue > 0.2 && hue < 0.8) min = 9; // orange: lighter, so it is not mistaken for the red
+  if (theme === 'light' && (sat < 0.2 || (hue > 0.2 && hue < 0.8))) min = 4.1; // gray stays softer than the text, orange stays apart from the red
   for (let c = hex; ; l += theme === 'dark' ? 0.01 : -0.01) {
     if (c !== hex || l < 0 || l > 1) {
       const a = sat * Math.min(l, 1 - l), f = n => { const k = (n + hue * 2) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
