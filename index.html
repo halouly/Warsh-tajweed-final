@@ -18,6 +18,7 @@
         .tj-ra-heavy  { color: #1e3a8a !important; font-weight: bold; } 
         .tj-ra-light  { color: #06b6d4 !important; } 
         .tj-madd      { color: #dc2626 !important; } 
+        .tj-madd-jaiz { color: #ea580c !important; font-weight: bold; } 
         .tj-silent    { color: #9ca3af !important; } 
         .tj-special   { color: #d97706 !important; font-weight: bold; }
 
@@ -340,6 +341,7 @@
             <div style="display:flex; align-items:center; gap:10px;"><span style="color:#1e3a8a; font-weight:bold; font-size:1.5rem; width:40px; text-align:center;">ر</span> <span>الراء المفخمة</span></div>
             <div style="display:flex; align-items:center; gap:10px;"><span style="color:#06b6d4; font-weight:bold; font-size:1.5rem; width:40px; text-align:center;">ر</span> <span>الراء المرققة</span></div>
             <div style="display:flex; align-items:center; gap:10px;"><span style="color:#dc2626; font-weight:bold; font-size:1.5rem; width:40px; text-align:center;">آ</span> <span>المد (6 حركات)</span></div>
+            <div style="display:flex; align-items:center; gap:10px;"><span style="color:#ea580c; font-weight:bold; font-size:1.5rem; width:40px; text-align:center;">آ</span> <span>المد الجائز: البدل، والعارض عند الوقف (2 أو 4 أو 6 حركات)</span></div>
             <div style="display:flex; align-items:center; gap:10px;"><span style="color:#9ca3af; font-weight:bold; font-size:1.5rem; width:40px; text-align:center;">ا</span> <span>حروف صامتة (لا تنطق)</span></div>
             <div style="display:flex; align-items:center; gap:10px;"><span style="color:#d97706; font-weight:bold; font-size:1.5rem; width:40px; text-align:center;">ء</span> <span>أحكام خاصة (ورش)</span></div>
         </div>
@@ -643,6 +645,7 @@
         'tj-ra-heavy': [{id:'withFatha', label:'With Fatha'},{id:'withDamma', label:'With Damma'},{id:'sukunAfterFatha', label:'Sukun after Fatha'},{id:'sukunAfterDamma', label:'Sukun after Damma'},{id:'withShadda', label:'With Shadda'}],
         'tj-ra-light': [{id:'withKasra', label:'With Kasra'},{id:'sukunAfterKasra', label:'Sukun after Kasra'}],
         'tj-madd': [{id:'beforeHamza', label:'Before Hamza'},{id:'beforeSukun', label:'Before Sukun'},{id:'beforeShadda', label:'Before Shadda'}],
+        'tj-madd-jaiz': [{id:'aridSukun', label:'Long vowel before the last letter of an ayah'},{id:'aridLeen', label:'Leen (وْ / يْ after fatha) before the last letter'},{id:'badal', label:'Madd badal (ءَامَنُواْ)'}],
         'tj-silent': [{id:'lamShamsiyya', label:'Lam Shamsiyya'},{id:'idghamNoGhunnah', label:'Idgham without Ghunnah'},{id:'noonIdgham', label:'Noon in Idgham'},{id:'meemIdgham', label:'Meem in Idgham'}]
     };
     const html = rules.map(r => {
@@ -1081,12 +1084,14 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     if (!playing) { play(); } else { const btn = document.getElementById('play-btn'); if (!paused) { aud.pause(); paused = true; btn.innerText = "▶ استئناف"; btn.style.background = "#d97706"; } else { aud.play(); paused = false; btn.innerText = "⏸ قيد التشغيل"; btn.style.background = ""; } }
 }
 
+    // Al-Baqarah: this text has 286 entries (alif-lam-mim alone = 1). Abdul Basit has 285 files: his file 1 holds entries 1 and 2.
     // Al-Fatihah: this text has 8 entries (basmala = 1) but each reciter has 7 per-ayah files, split two ways.
     // Returns which file to play for entry a and which entries it covers, or null when there is no file.
-    const FATIHA_WITHOUT_BASMALA = ['warsh/warsh_Abdul_Basit_128kbps']; // file 1 is al-hamdu lillah
+    const MADANI_COUNT_FILES = ['warsh/warsh_Abdul_Basit_128kbps']; // Al-Fatihah file 1 is al-hamdu lillah
     function ayahAudio(reciter, a) {
+        if (state.surah === 2 && state.data.verses.length === 286 && MADANI_COUNT_FILES.includes(reciter)) return a <= 2 ? { file: 1, covers: [1, 2] } : { file: a - 1, covers: [a] };
         if (state.surah !== 1 || state.data.verses.length !== 8) return { file: a, covers: [a] };
-        if (FATIHA_WITHOUT_BASMALA.includes(reciter)) return a === 1 ? null : { file: a - 1, covers: [a] };
+        if (MADANI_COUNT_FILES.includes(reciter)) return a === 1 ? null : { file: a - 1, covers: [a] };
         return a >= 7 ? { file: 7, covers: [7, 8] } : { file: a, covers: [a] }; // file 7 holds the last two
     }
 
@@ -1212,6 +1217,8 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         const ready = loadTimings(reciter, surah).then(list => {
             // Al-Fatihah: this text lists the basmala as entry 1, while the timings start at the ayah after it
             if (surah === 1 && list.length === total - 1) list = [{ start_time: 0, end_time: list[0].start_time, quiet: true }, ...list];
+            // Al-Baqarah: entries 1 and 2 are one ayah in the timings, so they share its time and light up together
+            if (surah === 2 && total === 286 && list.length === 285) list = [list[0], { ...list[0], joined: true }, ...list.slice(1)];
             if (list.length === total) timings = list;
         });
         // Starting at the beginning needs no timings; starting elsewhere does
@@ -1243,7 +1250,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
                     if (looping() && end < total && now >= timings[end - 1].end_time) { aud.pause(); resolve(); return; }
                     let n = 0;
                     while (n < total && timings[n].start_time <= now + 20) n++;
-                    if (n && n !== shown && !timings[n - 1].quiet) { shown = n; followAyah(n); st.innerText = say(`تلاوة متواصلة: آية ${n} / ${total}`, `Continuous: Ayah ${n} / ${total}`); }
+                    if (n && n !== shown && !timings[n - 1].quiet) { shown = n; followAyah(n); if (timings[n - 1].joined) { const el = document.getElementById('v' + (n - 1)); if (el) el.classList.add('active'); } st.innerText = say(`تلاوة متواصلة: آية ${n} / ${total}`, `Continuous: Ayah ${n} / ${total}`); }
                 }, 50);
             });
             clearInterval(watcher);
