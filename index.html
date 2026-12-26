@@ -253,29 +253,6 @@
         @media (min-width: 769px) {
             .mobile-menu, .mobile-menu-overlay { display: none !important; }
         }
-        .word-by-word {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px 16px;
-            justify-content: center;
-            direction: rtl;
-            margin: 4px 0 12px 0;
-            padding: 4px 0;
-            line-height: 1.4;
-        }
-        .wbw-item {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-        }
-        .wbw-en {
-            font-size: var(--trans-sz, 0.75rem);
-            font-family: var(--trans-font, Arial, Helvetica, sans-serif);
-            color: var(--accent);
-            direction: ltr;
-            opacity: 0.8;
-        }
         .verse-translit {
             display: block;
             font-size: var(--trans-sz, 0.9rem);
@@ -859,7 +836,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     }
 
     function englishFor(n) {
-        const s = state.surah, map = ayahMap(), text = translationCache[s], wbw = translationCache['wbw_' + s];
+        const s = state.surah, map = ayahMap(), text = translationCache[s];
         if (!map || !map[n - 1] || !map[n - 1].length) return '';
         const words = map[n - 1], ayat = [...new Set(words.map(w => w[0]))];
         let out = '';
@@ -869,7 +846,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             const note = shared.length > 1 ? `<span class="trans-note">Ayat ${shared[0]}–${shared[shared.length - 1]} are translated together</span>` : '';
             out += `<span class="verse-translation">${ayat.map(h => text[h + 1] || '').join(' ')}${note}</span>`;
         }
-        return out + '<div class="word-by-word">' + words.map(w => `<span class="wbw-en">${wbw[w[0] + 1][w[1]].en}</span>`).join('') + '</div>';
+        return out;
     }
 
     // ===== TAP A WORD =====
