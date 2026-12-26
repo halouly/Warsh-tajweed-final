@@ -34,7 +34,7 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 ### English and Transliteration
 - **Tap a word** — shows its English meaning; works with English mode off
 - Words that Warsh reads differently from Hafs are marked in the card (see [Word Meanings](#word-meanings))
-- English translation (Saheeh International) and word-by-word meanings
+- English translation (Saheeh International) under each ayah
 - English is matched to the Warsh ayah numbering, not shown by Hafs ayah number (see [Ayah Numbering](#ayah-numbering))
 - Latin transliteration
 - English labels for the main controls
@@ -206,7 +206,7 @@ Audio, English and ayah timings are loaded from the internet and need a connecti
 | Ayah-by-ayah audio | [EveryAyah](https://everyayah.com) |
 | Full-surah audio and ayah timings | [MP3Quran API](https://mp3quran.net/ar/api) |
 | English translation (Saheeh International) | [Al Quran Cloud](https://alquran.cloud/api) |
-| Word-by-word meanings | [Quran.com API](https://api-docs.quran.com) |
+| Word meanings | [Quran.com API](https://api-docs.quran.com) |
 
 ## License
 
