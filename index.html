@@ -79,9 +79,10 @@
         #wc-ar { font-size: 2rem; line-height: 1.8; padding-top: 22px; direction: rtl; }
         #wc-en { font-family: var(--ui); font-size: 1.15rem; font-weight: 700; }
         #wc-def { font-family: 'Amiri', serif; font-size: 1.35rem; line-height: 1.75; }
-        #wc-def:empty, #wc-ayah:empty { display: none; }
-        #wc-ayah { font-family: 'Amiri', serif; font-size: 1.15rem; line-height: 1.75; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
-        #wc-ayah b { display: block; color: var(--accent); }
+        #wc-def { max-height: 30vh; overflow-y: auto; }
+        #wc-def:empty, #wc-info:empty { display: none; }
+        #wc-def small, #wc-info { font-family: var(--ui); font-size: 0.95rem; line-height: 1.6; }
+        #wc-def small { display: block; }
         #wc-def b { color: var(--accent); }
         #wc-def:not(:empty) ~ #wc-en { font-size: 1rem; font-weight: 500; }
         #wc-note { font-family: var(--ui); font-size: 0.95rem; line-height: 1.5; margin-top: 2px; color: var(--accent); }
@@ -378,9 +379,9 @@
         <button id="wc-close" onclick="closeWord()" aria-label="إغلاق">✕</button>
         <div id="wc-ar"></div>
         <div id="wc-def" dir="rtl" lang="ar"></div>
+        <div id="wc-info" dir="rtl" lang="ar"></div>
         <div id="wc-en"></div>
         <div id="wc-note"></div>
-        <div id="wc-ayah" dir="rtl" lang="ar"></div>
     </div>
     <button class="controls-toggle" id="controls-toggle" onclick="toggleControlsPanel()">▼</button>
 
@@ -676,21 +677,22 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     }
     function surahNameAr(n) { const o = document.getElementById('surah-select').options[n - 1]; return o ? (o.dataset.ar || o.text).replace(/^\d+\.\s*/, '') : ''; }
     // Credits: [Arabic label, English label, link, link text]
-    const bookVersion = { arabic_seraj: '1.0.1', arabic_moyassar: '' }; // QuranEnc asks for the version to be shown; the current one is loaded when About opens
+    let serajVersion = '1.0.1'; // QuranEnc asks for the version to be shown; the current one is loaded when About opens
     const CREDITS = [
         ['تلاوة آية آية', 'Ayah-by-ayah recitations', 'https://everyayah.com', 'EveryAyah.com'],
         ['التلاوات الكاملة وتوقيت الآيات', 'Full-surah recitations and ayah timings', 'https://mp3quran.net', 'MP3Quran.net'],
         ['الترجمة الإنجليزية (صحيح إنترناشونال)', 'English translation (Saheeh International)', 'https://alquran.cloud', 'AlQuran.cloud'],
         ['معاني الكلمات بالإنجليزية', 'English word meanings', 'https://quran.com', 'Quran.com'],
         ['معاني الكلمات بالعربية: السراج في بيان غريب القرآن، لمحمد الخضيري', 'Arabic word definitions: As-Siraj fi Bayan Gharib al-Quran, by Muhammad al-Khudayri', 'https://quranenc.com/ar/browse/arabic_seraj', 'QuranEnc.com'],
-        ['معاني الآيات بالعربية: التفسير الميسر، مجمع الملك فهد لطباعة المصحف الشريف', 'Arabic ayah meanings: al-Tafsir al-Muyassar, King Fahd Glorious Quran Printing Complex', 'https://quranenc.com/ar/browse/arabic_moyassar', 'QuranEnc.com'],
+        ['معاني الكلمات بالعربية: كلمات القرآن لحسنين محمد مخلوف، والتبيان في تفسير غريب القرآن لابن الهائم', 'Arabic word definitions: Kalimat al-Quran by Hasanayn Makhluf, and at-Tibyan fi Tafsir Gharib al-Quran by Ibn al-Haim', 'https://quranpedia.net', 'Quranpedia.net'],
+        ['صرف الكلمات وجذورها (رخصة GNU GPL)', 'Word grammar and roots (GNU GPL)', 'https://corpus.quran.com', 'Quranic Arabic Corpus'],
         ['الخط الأميري', 'Amiri typeface', 'https://github.com/aliftype/amiri', 'Alif Type']
     ];
     function renderAbout() {
         document.getElementById('about-body').innerHTML =
             `<p>${say('قارئ للقرآن الكريم برواية ورش عن نافع، مع تلوين أحكام التجويد والاستماع إلى عدد من القراء ومعاني الكلمات.', "A reader for the Quran in the recitation of Warsh 'an Nafi', with color-coded Tajweed, a choice of reciters and word meanings.")}</p>`
             + `<h3>${say('المصادر', 'Credits')}</h3>`
-            + CREDITS.map(([ar, en, url, name]) => `<div class="credit"><span>${say(ar, en)}</span><a href="${url}" target="_blank" rel="noopener"><bdi>${name}</bdi></a>${bookVersion[url.split('/').pop()] ? ` <bdi>${say('الإصدار', 'version')} ${bookVersion[url.split('/').pop()]}</bdi>` : ''}</div>`).join('')
+            + CREDITS.map(([ar, en, url, name]) => `<div class="credit"><span>${say(ar, en)}</span><a href="${url}" target="_blank" rel="noopener"><bdi>${name}</bdi></a>${url.includes('arabic_seraj') ? ` <bdi>${say('الإصدار', 'version')} ${serajVersion}</bdi>` : ''}</div>`).join('')
             + `<h3>${say('ملاحظات', 'Please note')}</h3>`
             + `<p>${say('الألوان تُحدَّد آليًا، ومعاني الكلمات والترجمة مبنية على رواية حفص. التطبيق وسيلة مساعدة ولا يغني عن التلقي من معلم متقن.', 'The colors are worked out automatically, and the meanings and translation are based on the Hafs reading. This app is a study aid and does not replace learning with a qualified teacher.')}</p>`
             + `<a href="https://github.com/halouly/Warsh-tajweed-final" target="_blank" rel="noopener">${say('المشروع على GitHub', 'Project on GitHub')}</a>`;
@@ -700,9 +702,8 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         if (versionAsked) return;
         versionAsked = true;
         try {
-            const list = (await (await fetch('https://quranenc.com/api/v1/translations/list/ar')).json()).translations;
-            for (const key in bookVersion) { const v = (list.find(t => t.key === key) || {}).version; if (/^v?[\d.]+$/i.test(v || '')) bookVersion[key] = v.replace(/^v/i, ''); }
-            renderAbout();
+            const list = (await (await fetch('https://quranenc.com/api/v1/translations/list/ar')).json()).translations, v = (list.find(t => t.key === 'arabic_seraj') || {}).version;
+            if (/^v?[\d.]+$/i.test(v || '')) { serajVersion = v.replace(/^v/i, ''); renderAbout(); }
         } catch (e) { versionAsked = false; }
     }
 
@@ -901,19 +902,16 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     // ===== ARABIC DEFINITIONS =====
     // "As-Siraj fi Bayan Gharib al-Quran" (Muhammad al-Khudayri), from QuranEnc.com. It explains the difficult words only.
     // Its terms: keep the text exactly as published and credit the source and version (see About). Each line is "word or phrase: meaning".
-    // For words the book does not explain, the card gives the meaning of the whole ayah from al-Tafsir al-Muyassar (King Fahd Complex).
-    async function fetchArabic(book, prefix, s) {
-        if (translationCache[prefix + s]) return;
+    async function fetchDefinitions(s) {
+        if (translationCache['ar_' + s]) return;
         try {
-            const res = await fetch(`https://quranenc.com/api/v1/translation/sura/${book}/${s}`);
+            const res = await fetch('https://quranenc.com/api/v1/translation/sura/arabic_seraj/' + s);
             if (!res.ok) throw new Error(res.status);
             const out = {};
             (await res.json()).result.forEach(a => { if (a.translation) out[+a.aya] = a.translation; });
-            translationCache[prefix + s] = out;
-        } catch (e) { console.error(book + ' failed:', e); }
+            translationCache['ar_' + s] = out;
+        } catch (e) { console.error('Arabic definitions failed:', e); }
     }
-    const fetchDefinitions = s => fetchArabic('arabic_seraj', 'ar_', s);
-    const fetchTafsir = s => fetchArabic('arabic_moyassar', 'taf_', s);
 
     // Common spelling of a word, for comparing the book's modern spelling with the mushaf's
     function plainWord(w) {
@@ -973,6 +971,82 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         return translationCache[id];
     }
 
+    // ===== THE WORD'S OWN MEANING AND GRAMMAR (Quranpedia.net) =====
+    // Meanings: "Kalimat al-Quran" (Makhluf, 1424) and "at-Tibyan" (Ibn al-Haim, 327). Grammar: Quranic Arabic Corpus.
+    // Texts are shown exactly as published. Ayah numbers are those of Hafs.
+    const PEDIA = 'https://api.quranpedia.net/v2';
+    async function pedia(path) { // null if it could not be loaded, so that the next tap tries again
+        const id = 'pedia_' + path;
+        if (!translationCache[id]) try {
+            const res = await fetch(PEDIA + path);
+            if (!res.ok) throw new Error(res.status);
+            translationCache[id] = (await res.json()).data;
+        } catch (e) { console.error('Quranpedia failed:', e); return null; }
+        return translationCache[id];
+    }
+    const wordCount = t => wordForms(t).length;
+    // The word with its inner vowels, without and / so / the and without the ending: tells apart words with the same letters (مُلْك / مَلِك)
+    function voweled(w) {
+        return w.replace(/\u0640/g, '').replace(/\u0649\u0670/g, '\u0649').replace(/\u0670/g, '\u0627').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A')
+            .replace(/[^\u0621-\u064A\u064E-\u0651]/g, '').replace(/\u0651([\u064E-\u0650])/g, '$1\u0651')
+            .replace(/\u064E(?=\u0651?\u0627)|\u0650(?=\u0651?\u064A(?![\u064E-\u0651]))|\u064F(?=\u0651?\u0648(?![\u064E-\u0651]))/g, '').replace(/\u0627+/g, '\u0627')
+            .replace(/^[\u0648\u0641]\u064E?(?=.{3})/, '').replace(/^\u0627\u064E?\u0644(.)([\u064E-\u0650]?)\u0651/, '$1$2').replace(/^\u0627\u064E?\u0644/, '')
+            .replace(/[\u064E-\u0651]+$/, '');
+    }
+    // Is t (from the book) the word v? Books leave out some vowels: then the marks it does have must agree, and sure() must confirm
+    function fits(t, v, sure) {
+        const x = voweled(t), split = y => y.match(/[\u0621-\u064A][\u064E-\u0651]*/g) || [];
+        if (x === v) return true;
+        const a = split(x), b = split(v);
+        return a.length === b.length && a.every((c, j) => c[0] === b[j][0] && [...c].every(m => b[j].includes(m))) && sure;
+    }
+    // A definition given inside a longer entry: a sentence that starts with "word:"
+    function innerMeaning(text, v, sure) {
+        for (const m of text.matchAll(/(?:^|\.)\s*([^\s.:]+):\s*([^.:]{8,}\.?)/g)) if (fits(m[1], v, sure)) return [m[1] + ':', ' ' + m[2].trim()];
+        return null;
+    }
+    const refOf = (s, h) => `${surahNameAr(s)} ${h}`;
+
+    // { lines: ["word: meaning"], from: "" or the ayah it was explained in, info: grammar } for word i of an ayah
+    async function wordMeaning(s, h, i, text) {
+        const id = `mean_${s}_${h}_${i}`;
+        if (translationCache[id]) return translationCache[id];
+        const [words, books] = await Promise.all([pedia(`/ayahs/${s}:${h}/words`), pedia(`/ayahs/${s}:${h}/word-meanings`), s === 1 || translationCache['ar_' + s] ? null : fetchDefinitions(s)]);
+        const p = plainWord(text), all = words || [];
+        const w = all[i] && plainWord(all[i].text) === p ? all[i] : all.filter(x => plainWord(x.text) === p).length === 1 ? all.find(x => plainWord(x.text) === p) : null;
+        const stem = w && (w.segments.find(x => x.role === 'stem') || w.segments[0]);
+        const out = { lines: [], from: '', info: stem ? stem.description_ar : '' };
+        const forms = all.flatMap((x, k) => wordForms(x.text).map(f => ({ ...f, i: k }))), at = w ? all.indexOf(w) : -1;
+        const found = []; // [text, meaning, single word?]
+        (definitionsFor(s, h)[i] || []).forEach(l => { const c = l.indexOf(':'); found.push([l.slice(0, c), l.slice(c + 1), wordCount(l.slice(0, c)) === 1]); });
+        [1424, 327].forEach(b => ((books || []).find(x => x.book.id === b) || { words: [] }).words.forEach(e => {
+            const n = wordCount(e.text);
+            if (at >= 0 && n && n <= (b === 327 ? 2 : 3) && !/^\s*\(/.test(e.meaning) && findPhrase(e.text, forms).includes(at)) found.push([e.text, ' ' + e.meaning, n === 1]);
+        }));
+        // A phrase explains its main words, not the particles in it
+        const best = found.find(f => f[2]) || (w && !w.root ? null : found[0]);
+        if (best) out.lines = found.filter(f => f === best).map(f => [f[0] + ':', f[1]]);
+        let complete = !!(words && books && translationCache['ar_' + s]);
+        if (!best && w && w.root) { // Common words are explained once, usually where they first appear
+            const list = await pedia(`/search?root=${encodeURIComponent(w.root)}&per_page=6`);
+            const near = (list || []).filter(a => a.key !== `${s}:${h}`).slice(0, 5), v = voweled(w.text);
+            const sets = await Promise.all(near.map(a => pedia(`/ayahs/${a.key}/word-meanings`)));
+            if (!list || sets.includes(null)) complete = false;
+            for (let k = 0; k < near.length && !out.lines.length; k++) for (const b of [491, 327]) {
+                const own = near[k].text.split(' ').filter(t => t !== '۞').filter((_, j) => (near[k].matched_words || []).includes(j + 1)), sure = own.length > 0 && own.every(t => voweled(t) === v);
+                const e = ((sets[k] || []).find(x => x.book.id === b) || { words: [] }).words.find(e => wordCount(e.text) === 1 && fits(e.text, v, sure));
+                if (e) { out.lines = [[e.text + ':', ' ' + e.meaning]]; }
+                else if (b === 327 && w.root !== 'قول') { // not "he said: ..."
+                    const line = ((sets[k] || []).find(x => x.book.id === b) || { words: [] }).words.map(e => innerMeaning(e.meaning, v, sure)).find(Boolean);
+                    if (line) out.lines = [line];
+                }
+                if (out.lines.length) { out.from = refOf(near[k].surah, near[k].ayah); break; }
+            }
+        }
+        if (complete) translationCache[id] = out;
+        return out;
+    }
+
     async function showWord(n, i) {
         const me = openWord = { s: state.surah, n, i };
         drawWord();
@@ -982,9 +1056,13 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             me.loading = false;
             if (openWord === me) drawWord();
         }
-        if (!n || englishMode) return;
-        if (!translationCache['ar_' + me.s]) { await fetchDefinitions(me.s); if (openWord === me) drawWord(); }
-        if (openWord === me && !document.getElementById('wc-def').textContent && !translationCache['taf_' + me.s]) { await fetchTafsir(me.s); if (openWord === me) drawWord(); }
+        if (englishMode || openWord !== me) return;
+        const map = n && ayahMap(), at = n ? map && map.words[n - 1][i] : [0, i], s = n ? me.s : 1; // the basmala above a surah is Al-Fatihah 1
+        const text = n ? at && ((translationCache['wbw_' + s] || {})[at[0] + 1] || [])[at[1]]?.ar : wordElement().textContent;
+        if (!text) return;
+        me.meaning = 'loading'; drawWord();
+        me.meaning = await wordMeaning(s, at[0] + 1, at[1], text);
+        if (openWord === me) drawWord();
     }
 
     function drawWord() {
@@ -996,34 +1074,27 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         document.getElementById('wc-ar').innerHTML = el.innerHTML;
         const en = document.getElementById('wc-en'), note = document.getElementById('wc-note');
         note.textContent = '';
-        const def = document.getElementById('wc-def'), ayahBox = document.getElementById('wc-ayah');
-        ayahBox.replaceChildren();
+        const def = document.getElementById('wc-def');
         def.replaceChildren();
+        const info = document.getElementById('wc-info'), meaning = englishMode ? null : openWord.meaning;
+        info.textContent = meaning === 'loading' ? 'جاري تحميل المعنى...' : meaning ? meaning.info : '';
+        if (meaning && meaning.lines) meaning.lines.forEach(([word, text]) => {
+            const p = document.createElement('div'), b = document.createElement('b');
+            b.textContent = word;
+            p.append(b, text);
+            if (meaning.from) { const f = document.createElement('small'); f.textContent = `(كما شُرحت في ${meaning.from})`; p.append(f); }
+            def.append(p);
+        });
         if (!n) en.textContent = BASMALA_EN[i] || '';
         else if (loading) en.textContent = say('جاري التحميل...', 'Loading...');
         else {
             const map = ayahMap(), at = map && map.words[n - 1][i], hafs = at && translationCache['wbw_' + s][at[0] + 1][at[1]];
             en.textContent = hafs && hafs.en ? hafs.en : translationCache['err_' + s] ? say('تعذر تحميل المعنى. تحقق من الاتصال ثم اضغط الكلمة مرة أخرى.', 'Could not load the meaning. Check your connection, then tap the word again.') : say('لا يوجد معنى لهذه الكلمة', 'No meaning found for this word');
             if (hafs && WARSH_DIFF.has(`${s}:${n}.${i + 1}`)) note.textContent = say('(على رواية حفص)', '(based on Hafs reading)');
-            const lines = at && !englishMode ? definitionsFor(s, at[0] + 1)[at[1]] || [] : [];
-            lines.forEach(line => {
-                const p = document.createElement('div'), b = document.createElement('b'), c = line.indexOf(':') + 1;
-                b.textContent = line.slice(0, c);
-                p.append(b, line.slice(c));
-                def.append(p);
-            });
-            // Only once the book has been checked, so the ayah's meaning does not flash up before a definition
-            const tafsir = at && !englishMode && !lines.length && (translationCache['taf_' + s] || {})[at[0] + 1];
-            if (tafsir) {
-                const b = document.createElement('b');
-                b.textContent = 'معنى الآية (التفسير الميسر)';
-                ayahBox.append(b, tafsir);
-            }
         }
         const controls = document.getElementById('controls');
         card.style.bottom = (controls.classList.contains('collapsed') ? 66 : controls.offsetHeight + 8) + 'px';
         card.classList.add('show');
-        card.scrollTop = 0;
         document.body.style.paddingBottom = parseInt(card.style.bottom) + card.offsetHeight + 24 + 'px'; // so the last ayah can scroll clear of the card
         const hidden = el.getBoundingClientRect().bottom + 12 - card.getBoundingClientRect().top;
         if (hidden > 0) window.scrollBy({ top: hidden, behavior: 'smooth' });
