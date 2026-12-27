@@ -34,7 +34,7 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 
 ### English and Transliteration
 - **Tap a word** — shows its English meaning; works with English mode off
-- With the Arabic interface, the card also gives an Arabic definition of difficult words, from *As-Siraj fi Bayan Gharib al-Quran*. The English interface shows English only
+- With the Arabic interface, the card also gives an Arabic definition of difficult words, from *As-Siraj fi Bayan Gharib al-Quran*. For other words it gives the meaning of the whole ayah from *al-Tafsir al-Muyassar*. The English interface shows English only
 - Words that Warsh reads differently from Hafs are marked in the card (see [Word Meanings](#word-meanings))
 - English translation (Saheeh International) under each ayah
 - English is matched to the Warsh ayah numbering, not shown by Hafs ayah number (see [Ayah Numbering](#ayah-numbering))
@@ -216,6 +216,7 @@ Audio, English and ayah timings are loaded from the internet and need a connecti
 | English translation (Saheeh International) | [Al Quran Cloud](https://alquran.cloud/api) |
 | Word meanings | [Quran.com API](https://api-docs.quran.com) |
 | Arabic definitions: *As-Siraj fi Bayan Gharib al-Quran* (السراج في بيان غريب القرآن) by Muhammad al-Khudayri, version 1.0.1 | [QuranEnc.com](https://quranenc.com/ar/browse/arabic_seraj) |
+| Arabic ayah meanings: *al-Tafsir al-Muyassar* (التفسير الميسر), King Fahd Glorious Quran Printing Complex | [QuranEnc.com](https://quranenc.com/ar/browse/arabic_moyassar) |
 
 ## Contact
 
