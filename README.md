@@ -34,7 +34,7 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 
 ### English and Transliteration
 - **Tap a word** — shows its English meaning; works with English mode off
-- With the Arabic interface, the card also gives an Arabic definition of difficult words, from *As-Siraj fi Bayan Gharib al-Quran*. For other words it gives the meaning of the whole ayah from *al-Tafsir al-Muyassar*. The English interface shows English only
+- With the Arabic interface, the card also gives the word's own definition in Arabic when one of the word-meaning books has it, and the word's type and root. The English interface shows English only
 - Words that Warsh reads differently from Hafs are marked in the card (see [Word Meanings](#word-meanings))
 - English translation (Saheeh International) under each ayah
 - English is matched to the Warsh ayah numbering, not shown by Hafs ayah number (see [Ayah Numbering](#ayah-numbering))
@@ -166,6 +166,8 @@ The word meanings come from a word list for the Hafs reading, so each Warsh word
 
 **Arabic definitions** are loaded from the QuranEnc.com API (`arabic_seraj`) when a word is tapped. `findPhrase()` links each entry to its word or phrase in the ayah; an entry that cannot be matched safely is not shown. QuranEnc's terms: do not change the text, and credit the source and version. The credit is in the app's About panel, which loads the current version number, and in [Sources and Credits](#sources-and-credits).
 
+Two more books come from the [Quranpedia.net API](https://quranpedia.net/api-docs): *Kalimat al-Quran* (Makhluf) and *at-Tibyan* (Ibn al-Haim). `wordMeaning()` shows one definition: an entry for the word alone comes first, then a short phrase that contains it. If the ayah has none, it looks in the first ayahs that use the same root, accepts only the same word with the same vowels, and names the ayah the explanation comes from. The word's type and root come from the same API (Quranic Arabic Corpus, GNU GPL). Books' texts are shown as published. Particles and some common words have no definition in these books, so only their type is shown.
+
 ## Configuration
 
 The app loads configuration from two sources (in order):
@@ -216,7 +218,8 @@ Audio, English and ayah timings are loaded from the internet and need a connecti
 | English translation (Saheeh International) | [Al Quran Cloud](https://alquran.cloud/api) |
 | Word meanings | [Quran.com API](https://api-docs.quran.com) |
 | Arabic definitions: *As-Siraj fi Bayan Gharib al-Quran* (السراج في بيان غريب القرآن) by Muhammad al-Khudayri, version 1.0.1 | [QuranEnc.com](https://quranenc.com/ar/browse/arabic_seraj) |
-| Arabic ayah meanings: *al-Tafsir al-Muyassar* (التفسير الميسر), King Fahd Glorious Quran Printing Complex | [QuranEnc.com](https://quranenc.com/ar/browse/arabic_moyassar) |
+| Arabic definitions: *Kalimat al-Quran* (كلمات القرآن) by Hasanayn Muhammad Makhluf, and *at-Tibyan fi Tafsir Gharib al-Quran* (التبيان في تفسير غريب القرآن) by Ibn al-Haim | [Quranpedia.net](https://quranpedia.net) |
+| Word types and roots: Quranic Arabic Corpus, by Dr. Kais Dukes (GNU GPL) | [corpus.quran.com](https://corpus.quran.com) |
 
 ## Contact
 
