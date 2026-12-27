@@ -74,10 +74,14 @@
         .w { cursor: pointer; }
         .w.on { background: var(--word-bg); box-shadow: 0 0 0 2px var(--accent); border-radius: 6px; }
         body.dark .verse.active { box-shadow: 0 0 0 3px var(--active-bg), 0 0 0 4px #6b5a2a; }
-        #word-card { display: none; position: fixed; left: 50%; transform: translateX(-50%); width: min(94vw, 460px); background: var(--panel); color: var(--text); border: 2px solid var(--accent); border-radius: 14px; padding: 10px 48px 14px; z-index: 1002; box-shadow: 0 6px 24px rgba(0,0,0,0.3); text-align: center; }
-        #word-card.show { display: block; }
-        #wc-ar { font-size: 2rem; line-height: 1.8; direction: rtl; }
+        #word-card { display: none; position: fixed; left: 50%; transform: translateX(-50%); width: min(94vw, 460px); background: var(--panel); color: var(--text); border: 2px solid var(--accent); border-radius: 14px; padding: 4px 40px 12px; z-index: 1002; box-shadow: 0 6px 24px rgba(0,0,0,0.3); text-align: center; }
+        #word-card.show { display: flex; flex-direction: column; max-height: 46vh; overflow-y: auto; overflow-x: hidden; }
+        #wc-ar { font-size: 2rem; line-height: 1.8; padding-top: 22px; direction: rtl; }
         #wc-en { font-family: var(--ui); font-size: 1.15rem; font-weight: 700; }
+        #wc-def { font-family: 'Amiri', serif; font-size: 1.35rem; line-height: 1.75; }
+        #wc-def:empty { display: none; }
+        #wc-def b { color: var(--accent); }
+        #wc-def:not(:empty) ~ #wc-en { font-size: 1rem; font-weight: 500; }
         #wc-note { font-family: var(--ui); font-size: 0.95rem; line-height: 1.5; margin-top: 2px; color: var(--accent); }
         #wc-note:empty { display: none; }
         #wc-close { position: absolute; top: 2px; inset-inline-end: 2px; min-width: 44px; min-height: 44px; background: none; border: none; font-size: 1.1rem; }
@@ -146,6 +150,16 @@
         /* The text stays visible and undimmed while it is being adjusted */
         .popover-backdrop.clear { background: transparent; }
         @media (max-width: 768px) { #typo-panel { max-height: 52vh; } .wide-only { display: none !important; } }
+        .contact-card { border: 1px solid var(--field-border); border-radius: 10px; padding: 14px; line-height: 1.7; }
+        .contact-card strong { display: block; font-size: 1.1em; }
+        .contact-card a { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+        .btn-link { flex: 1; text-align: center; text-decoration: none; padding: 8px 12px; border-radius: 8px; background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); font-weight: 600; }
+        #about-body { line-height: 1.6; }
+        #about-body p { margin: 0 0 12px; }
+        #about-body h3 { font-size: 1.05rem; margin: 18px 0 4px; color: var(--accent); }
+        #about-body a { color: var(--accent); text-underline-offset: 3px; }
+        .credit { padding: 9px 0; border-bottom: 1px solid var(--border); }
+        .credit span { display: block; font-size: 0.9em; color: var(--muted); }
         .legend-row { display: flex; align-items: center; gap: 14px; padding: 5px 0; }
         .legend-row b { width: 40px; flex: none; text-align: center; font-family: 'Amiri', serif; font-size: 1.7rem; line-height: 1.5; }
         .btn-danger-solid { background: #b91c1c; border-color: #b91c1c; color: #fff; }
@@ -212,6 +226,8 @@
             <button class="icon-btn" onclick="toggleFullScreen()" data-t="شاشة كاملة|Full screen">⛶</button>
             <button class="icon-btn" onclick="toggleEnglishMode()" id="eng-btn">EN</button>
             <button class="icon-btn" onclick="toggleTranslitMode()" id="translit-btn" data-t="النطق اللاتيني|Transliteration">Aa</button>
+            <button class="icon-btn" onclick="togglePanel('about-panel')" data-t="عن التطبيق|About">ⓘ</button>
+            <button class="icon-btn" onclick="togglePanel('contact-panel')" data-t="اتصل بنا|Contact us">✉</button>
         </div>
         <h1 id="surah-title">القارئ برواية ورش</h1>
         <div class="tools">
@@ -232,6 +248,8 @@
         <button onclick="toggleMobileMenu(); toggleFullScreen()" id="mm-fs"><i>⛶</i><span></span></button>
         <button onclick="toggleMobileMenu(); toggleEnglishMode()" id="mm-eng"><i>EN</i><span></span></button>
         <button onclick="toggleMobileMenu(); toggleTranslitMode()" id="mm-translit"><i>Aa</i><span></span></button>
+        <button onclick="toggleMobileMenu(); togglePanel('about-panel')" id="mm-about"><i>ⓘ</i><span></span></button>
+        <button onclick="toggleMobileMenu(); togglePanel('contact-panel')" id="mm-contact"><i>✉</i><span></span></button>
     </div>
 
     <!-- Dev Mode Banner -->
@@ -246,6 +264,28 @@
         <h2 id="ui-legend-title"></h2>
         <div id="legend-list"></div>
         <button id="ui-legend-close" onclick="closeAllPanels()" style="margin-top:14px; width:100%;"></button>
+    </div>
+
+    <!-- About and credits -->
+    <div id="about-panel" class="popover">
+        <h2 id="ui-about-title"></h2>
+        <div id="about-body"></div>
+        <button id="ui-about-close" onclick="closeAllPanels()" style="margin-top:14px; width:100%;"></button>
+    </div>
+
+    <!-- Contact -->
+    <div id="contact-panel" class="popover">
+        <h2 id="ui-contact-title"></h2>
+        <p id="ui-contact-intro" style="line-height:1.6; margin:0 0 14px"></p>
+        <div class="contact-card">
+            <strong id="ui-contact-name"></strong>
+            <a id="contact-mail" href="mailto:h.elouarrak@hlearn.ca"><bdi>h.elouarrak@hlearn.ca</bdi></a>
+        </div>
+        <div class="line" style="margin-top:14px">
+            <a id="ui-contact-send" class="btn-link" href="mailto:h.elouarrak@hlearn.ca"></a>
+            <button id="ui-contact-copy" onclick="copyEmail()" style="flex:1"></button>
+        </div>
+        <button id="ui-contact-close" onclick="closeAllPanels()" style="margin-top:10px; width:100%;"></button>
     </div>
 
     <div id="search-panel" class="popover">
@@ -335,6 +375,7 @@
     <div id="word-card" role="dialog" aria-live="polite">
         <button id="wc-close" onclick="closeWord()" aria-label="إغلاق">✕</button>
         <div id="wc-ar"></div>
+        <div id="wc-def" dir="rtl" lang="ar"></div>
         <div id="wc-en"></div>
         <div id="wc-note"></div>
     </div>
@@ -603,7 +644,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         render();
         saveState();
         updateUILanguage();
-        if (openWord) drawWord();
+        if (openWord) showWord(openWord.n, openWord.i);
     }
 
     const SURAH_EN = ["Al-Fātiḥah", "Al-Baqarah", "Āl-‘Imrān", "An-Nisā’", "Al-Mā’idah", "Al-An‘ām", "Al-A‘rāf", "Al-Anfāl", "At-Taubah", "Yūnus", "Hūd", "Yūsuf", "Ar-Ra‘d", "Ibrāhīm", "Al-Ḥijr", "An-Naḥl", "Al-Isrā’", "Al-Kahf", "Maryam", "Ṭā-Hā", "Al-Anbiyā’", "Al-Ḥajj", "Al-Mu’minūn", "An-Nūr", "Al-Furqān", "Ash-Shu‘arā’", "An-Naml", "Al-Qaṣaṣ", "Al-‘Ankabūt", "Ar-Rūm", "Luqmān", "As-Sajdah", "Al-Aḥzāb", "Saba’", "Fāṭir", "Yā-Sīn", "Aṣ-Ṣāffāt", "Ṣād", "Az-Zumar", "Ghāfir", "Fuṣṣilat", "Ash-Shūra", "Az-Zukhruf", "Ad-Dukhān", "Al-Jāthiyah", "Al-Aḥqāf", "Muḥammad", "Al-Fatḥ", "Al-Ḥujurāt", "Qāf", "Adh-Dhāriyāt", "Aṭ-Ṭūr", "An-Najm", "Al-Qamar", "Ar-Raḥmān", "Al-Wāqi‘ah", "Al-Ḥadīd", "Al-Mujādilah", "Al-Ḥashr", "Al-Mumtaḥanah", "Aṣ-Ṣaff", "Al-Jumu‘ah", "Al-Munāfiqūn", "At-Taghābun", "Aṭ-Ṭalāq", "At-Taḥrīm", "Al-Mulk", "Al-Qalam", "Al-Ḥāqqah", "Al-Ma‘ārij", "Nūḥ", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyāmah", "Al-Insān", "Al-Mursalāt", "An-Naba’", "An-Nāzi‘āt", "‘Abasa", "At-Takwīr", "Al-Infiṭār", "Al-Muṭaffifīn", "Al-Inshiqāq", "Al-Burūj", "Aṭ-Ṭāriq", "Al-A‘lā", "Al-Ghāshiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Lail", "Aḍ-Ḍuḥā", "Ash-Sharḥ", "At-Tīn", "Al-‘Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-‘Ādiyāt", "Al-Qāri‘ah", "At-Takāthur", "Al-‘Aṣr", "Al-Humazah", "Al-Fīl", "Quraish", "Al-Mā‘ūn", "Al-Kauthar", "Al-Kāfirūn", "An-Naṣr", "Al-Masad", "Al-Ikhlāṣ", "Al-Falaq", "An-Nās"];
@@ -631,6 +672,47 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         }).join('');
     }
     function surahNameAr(n) { const o = document.getElementById('surah-select').options[n - 1]; return o ? (o.dataset.ar || o.text).replace(/^\d+\.\s*/, '') : ''; }
+    // Credits: [Arabic label, English label, link, link text]
+    let serajVersion = '1.0.1'; // QuranEnc asks for the version to be shown; the current one is loaded when About opens
+    const CREDITS = [
+        ['تلاوة آية آية', 'Ayah-by-ayah recitations', 'https://everyayah.com', 'EveryAyah.com'],
+        ['التلاوات الكاملة وتوقيت الآيات', 'Full-surah recitations and ayah timings', 'https://mp3quran.net', 'MP3Quran.net'],
+        ['الترجمة الإنجليزية (صحيح إنترناشونال)', 'English translation (Saheeh International)', 'https://alquran.cloud', 'AlQuran.cloud'],
+        ['معاني الكلمات بالإنجليزية', 'English word meanings', 'https://quran.com', 'Quran.com'],
+        ['معاني الكلمات بالعربية: السراج في بيان غريب القرآن، لمحمد الخضيري', 'Arabic word definitions: As-Siraj fi Bayan Gharib al-Quran, by Muhammad al-Khudayri', 'https://quranenc.com/ar/browse/arabic_seraj', 'QuranEnc.com'],
+        ['الخط الأميري', 'Amiri typeface', 'https://github.com/aliftype/amiri', 'Alif Type']
+    ];
+    function renderAbout() {
+        document.getElementById('about-body').innerHTML =
+            `<p>${say('قارئ للقرآن الكريم برواية ورش عن نافع، مع تلوين أحكام التجويد والاستماع إلى عدد من القراء ومعاني الكلمات.', "A reader for the Quran in the recitation of Warsh 'an Nafi', with color-coded Tajweed, a choice of reciters and word meanings.")}</p>`
+            + `<h3>${say('المصادر', 'Credits')}</h3>`
+            + CREDITS.map(([ar, en, url, name]) => `<div class="credit"><span>${say(ar, en)}</span><a href="${url}" target="_blank" rel="noopener"><bdi>${name}</bdi></a>${url.includes('arabic_seraj') ? ` <bdi>${say('الإصدار', 'version')} ${serajVersion}</bdi>` : ''}</div>`).join('')
+            + `<h3>${say('ملاحظات', 'Please note')}</h3>`
+            + `<p>${say('الألوان تُحدَّد آليًا، ومعاني الكلمات والترجمة مبنية على رواية حفص. التطبيق وسيلة مساعدة ولا يغني عن التلقي من معلم متقن.', 'The colors are worked out automatically, and the meanings and translation are based on the Hafs reading. This app is a study aid and does not replace learning with a qualified teacher.')}</p>`
+            + `<a href="https://github.com/halouly/Warsh-tajweed-final" target="_blank" rel="noopener">${say('المشروع على GitHub', 'Project on GitHub')}</a>`;
+    }
+    let versionAsked = false;
+    async function loadSerajVersion() {
+        if (versionAsked) return;
+        versionAsked = true;
+        try {
+            const list = (await (await fetch('https://quranenc.com/api/v1/translations/list/ar')).json()).translations, v = (list.find(t => t.key === 'arabic_seraj') || {}).version;
+            if (/^v?[\d.]+$/i.test(v || '')) { serajVersion = v.replace(/^v/i, ''); renderAbout(); }
+        } catch (e) { versionAsked = false; }
+    }
+
+    async function copyEmail() {
+        const b = document.getElementById('ui-contact-copy'), address = 'h.elouarrak@hlearn.ca';
+        let ok = true;
+        try { await navigator.clipboard.writeText(address); } catch (e) {
+            // Copying is blocked: select the address so it can be copied by hand
+            ok = false;
+            getSelection().selectAllChildren(document.getElementById('contact-mail'));
+        }
+        b.textContent = ok ? say('✓ تم النسخ', '✓ Copied') : say('العنوان محدد', 'Address selected');
+        setTimeout(() => { b.textContent = say('نسخ العنوان', 'Copy address'); }, 2000);
+    }
+
     function setTitle() {
         const h = document.getElementById('surah-title'), d = state.data;
         if (!d) { h.textContent = say('القارئ برواية ورش', 'Warsh Quran Reader'); return; }
@@ -651,10 +733,13 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             'ui-mw-label': ['عرض المحتوى', 'Content width'], 'ui-tsz-label': ['حجم الترجمة', 'Translation size'], 'ui-tfont-label': ['خط الترجمة', 'Translation font'],
             'ui-menusz-label': ['حجم نص القوائم', 'Menu text size'], 'ui-clear-cache': ['مسح الذاكرة المؤقتة', 'Clear cache'],
             'ui-flow-label': ['ترتيب الآيات', 'Ayah layout'], 'ui-flow-on': ['متتابعة كالمصحف', 'Continuous, like a mushaf'], 'ui-flow-off': ['كل آية في سطر', 'Each ayah on its own line'], 'ui-flow-note': ['مع الترجمة تبدأ كل آية في سطر جديد', 'With a translation, each ayah is always on its own line'],
+            'ui-contact-name': ['د. هالة الوراق', 'Dr. Hala EL Ouarrak'], 'ui-contact-title': ['اتصل بنا', 'Contact us'], 'ui-contact-intro': ['للأسئلة أو الاقتراحات أو الإبلاغ عن خطأ:', 'For questions, suggestions or to report a mistake:'],
+            'ui-contact-send': ['إرسال بريد', 'Send email'], 'ui-contact-copy': ['نسخ العنوان', 'Copy address'], 'ui-contact-close': ['إغلاق', 'Close'],
+            'ui-about-title': ['عن التطبيق', 'About'], 'ui-about-close': ['إغلاق', 'Close'],
             'ui-typo-title': ['إعدادات العرض', 'Display settings'], 'ui-reset-display': ['استعادة الإعدادات الافتراضية', 'Reset to default'], 'ui-typo-close': ['إغلاق', 'Close']
         };
         for (const id in text) document.getElementById(id).textContent = say(...text[id]);
-        const menu = { search: ['البحث', 'Search'], bm: ['العلامات', 'Bookmarks'], typo: ['إعدادات العرض', 'Display settings'], legend: ['أحكام التجويد', 'Tajweed rules'], theme: ['الوضع الليلي', 'Dark mode'], fs: ['شاشة كاملة', 'Full screen'], eng: ['English', 'العربية'], translit: ['النطق اللاتيني', 'Transliteration'] };
+        const menu = { search: ['البحث', 'Search'], bm: ['العلامات', 'Bookmarks'], typo: ['إعدادات العرض', 'Display settings'], legend: ['أحكام التجويد', 'Tajweed rules'], theme: ['الوضع الليلي', 'Dark mode'], fs: ['شاشة كاملة', 'Full screen'], eng: ['English', 'العربية'], translit: ['النطق اللاتيني', 'Transliteration'], about: ['عن التطبيق', 'About'], contact: ['اتصل بنا', 'Contact us'] };
         for (const k in menu) document.querySelector('#mm-' + k + ' span').textContent = say(...menu[k]);
         document.querySelector('#mm-eng i').textContent = document.getElementById('eng-btn').textContent = say('EN', 'ع');
         const labels = {
@@ -668,7 +753,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         document.getElementById('search-input').placeholder = say('اكتب كلمة...', 'Type an Arabic word...');
         document.querySelectorAll('#surah-select option').forEach((o, i) => { o.dataset.ar = o.dataset.ar || o.text; o.text = say(o.dataset.ar, `${i + 1}. ${SURAH_EN[i]}`); });
         document.querySelectorAll('#reciter-select option').forEach(o => { o.text = reciterName(o.value); });
-        setTitle(); renderLegend(); renderBMList(); idleLabels();
+        setTitle(); renderLegend(); renderAbout(); renderBMList(); idleLabels();
         if (!playing) showAvailability();
     }
 
@@ -808,6 +893,78 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
 
     function wordElement() { return openWord && document.querySelector((openWord.n ? '#v' + openWord.n : '#basmala') + ` .w[data-w="${openWord.i}"]`); }
 
+    // ===== ARABIC DEFINITIONS =====
+    // "As-Siraj fi Bayan Gharib al-Quran" (Muhammad al-Khudayri), from QuranEnc.com. It explains the difficult words only.
+    // Its terms: keep the text exactly as published and credit the source and version (see About). Each line is "word or phrase: meaning".
+    async function fetchDefinitions(s) {
+        if (translationCache['ar_' + s]) return;
+        try {
+            const res = await fetch('https://quranenc.com/api/v1/translation/sura/arabic_seraj/' + s);
+            if (!res.ok) throw new Error(res.status);
+            const out = {};
+            (await res.json()).result.forEach(a => { if (a.translation) out[+a.aya] = a.translation; });
+            translationCache['ar_' + s] = out;
+        } catch (e) { console.error('Arabic definitions failed:', e); }
+    }
+
+    // Common spelling of a word, for comparing the book's modern spelling with the mushaf's
+    function plainWord(w) {
+        return w.replace(/\u0649\u0670/g, '\u0649').replace(/\u0640?[\u064B-\u0652\u06E1]*\u0670/g, '\u0627').replace(/[^\u0621-\u064A\u0671]/g, '').replace(/\u0640/g, '')
+            .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0621/g, '').replace(/\u0624/g, '\u0648').replace(/[\u0626\u0649]/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/\u0627+/g, '\u0627');
+    }
+    function likeness(a, b) { // 1 = same letters, 0 = nothing in common
+        const d = [...Array(b.length + 1).keys()];
+        for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
+        return 1 - d[b.length] / Math.max(a.length, b.length, 1);
+    }
+    function sameWord(k, h) { // k: from the book, h: from the ayah. 0 = different words
+        if (k.p === h.p) return 1;
+        if (k.k && k.k === h.k) { const l = likeness(k.p, h.p); if (l >= 0.5) return 0.4 + l / 2; }
+        const [long, short] = h.p.length > k.p.length ? [h.p, k.p] : [k.p, h.p]; // one has an extra and / so / the
+        return short.length > 2 && long.endsWith(short) && /^(?:[\u0648\u0641]?[\u0628\u0644\u0643]?(?:\u0627\u0644)?|\u0644\u0644)$/.test(long.slice(0, -short.length)) ? 0.6 : 0;
+    }
+    // Short vowels except the last letter's, to tell apart words with the same letters (مِن / مَن)
+    const vowels = w => w.replace(/[^\u0621-\u064A\u064E-\u0650]/g, '').replace(/\u0640/g, '').replace(/[\u0621-\u064A][\u064E-\u0650]*(?:[\u0627\u0649])?$/, '').replace(/[^\u064E-\u0650]/g, '');
+    const wordForms = t => t.split(/\s+/).filter(w => /[\u0621-\u064A\u0671]/.test(w)).map(w => ({ p: plainWord(w), k: wordKey(w), v: vowels(w) }));
+
+    // Which words of the ayah a word or phrase of the book refers to. ayah: [{ p, k, i }]. Empty when unsure.
+    function findPhrase(phrase, ayah) {
+        const hits = new Set();
+        for (const part of phrase.split(/\u2026|\.{2,}/)) { // "first words ... last words"
+            const key = wordForms(part);
+            if (!key.length) continue;
+            let best = 0, at = [];
+            for (let a = 0; a + key.length <= ayah.length; a++) {
+                let sum = 0;
+                for (let j = 0; j < key.length && sum >= 0; j++) { const v = sameWord(key[j], ayah[a + j]); sum = v ? sum + v : -1; }
+                if (sum > best + 1e-9) { best = sum; at = [a]; } else if (sum > 0 && Math.abs(sum - best) < 1e-9) at.push(a);
+            }
+            if (!at.length) return [];
+            const same = at.length > 1 ? at.filter(a => key.every((k, j) => k.v === ayah[a + j].v)) : [];
+            if (same.length) at = same;
+            at.forEach(a => key.forEach((_, j) => hits.add(ayah[a + j].i)));
+        }
+        return [...hits];
+    }
+
+    // { wordIndex: ["word: meaning", ...] } for one Hafs-numbered ayah
+    function definitionsFor(s, h) {
+        const id = `def_${s}_${h}`, text = (translationCache['ar_' + s] || {})[h], words = (translationCache['wbw_' + s] || {})[h];
+        if (!text || !words) return {};
+        if (!translationCache[id]) {
+            const ayah = words.flatMap((w, i) => wordForms(w.ar).map(f => ({ ...f, i }))), out = {};
+            // Entries are on separate lines; a few share a line, so split there only if the next part really starts with words of this ayah
+            const lines = text.split(/[\r\n]+/).flatMap(line => {
+                const parts = line.trim().split(/(?<=\.)\s+(?=[^.:\u060C]{2,60}:)/), joined = [parts.shift()];
+                parts.forEach(p => { if (findPhrase(p.split(':')[0], ayah).length) joined.push(p); else joined[joined.length - 1] += ' ' + p; });
+                return joined;
+            });
+            lines.forEach(line => { if (line.includes(':')) findPhrase(line.split(':')[0], ayah).forEach(i => (out[i] = out[i] || []).push(line)); });
+            translationCache[id] = out;
+        }
+        return translationCache[id];
+    }
+
     async function showWord(n, i) {
         const me = openWord = { s: state.surah, n, i };
         drawWord();
@@ -817,6 +974,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             me.loading = false;
             if (openWord === me) drawWord();
         }
+        if (n && !englishMode && !translationCache['ar_' + me.s]) { await fetchDefinitions(me.s); if (openWord === me) drawWord(); }
     }
 
     function drawWord() {
@@ -828,12 +986,21 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         document.getElementById('wc-ar').innerHTML = el.innerHTML;
         const en = document.getElementById('wc-en'), note = document.getElementById('wc-note');
         note.textContent = '';
+        const def = document.getElementById('wc-def');
+        def.replaceChildren();
         if (!n) en.textContent = BASMALA_EN[i] || '';
         else if (loading) en.textContent = say('جاري التحميل...', 'Loading...');
         else {
             const map = ayahMap(), at = map && map.words[n - 1][i], hafs = at && translationCache['wbw_' + s][at[0] + 1][at[1]];
             en.textContent = hafs && hafs.en ? hafs.en : translationCache['err_' + s] ? say('تعذر تحميل المعنى. تحقق من الاتصال ثم اضغط الكلمة مرة أخرى.', 'Could not load the meaning. Check your connection, then tap the word again.') : say('لا يوجد معنى لهذه الكلمة', 'No meaning found for this word');
             if (hafs && WARSH_DIFF.has(`${s}:${n}.${i + 1}`)) note.textContent = say('(على رواية حفص)', '(based on Hafs reading)');
+            const lines = at && !englishMode ? definitionsFor(s, at[0] + 1)[at[1]] || [] : [];
+            lines.forEach(line => {
+                const p = document.createElement('div'), b = document.createElement('b'), c = line.indexOf(':') + 1;
+                b.textContent = line.slice(0, c);
+                p.append(b, line.slice(c));
+                def.append(p);
+            });
         }
         const controls = document.getElementById('controls');
         card.style.bottom = (controls.classList.contains('collapsed') ? 66 : controls.offsetHeight + 8) + 'px';
@@ -1300,10 +1467,12 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     function togglePanel(id) { 
         document.querySelectorAll('.popover').forEach(p => { if(p.id !== id) p.classList.remove('show'); }); 
         if (id === 'legend-panel') renderLegend();
+        if (id === 'about-panel') loadSerajVersion();
         if (id === 'typo-panel') { closeWord(); syncDisplay(); }
         document.getElementById('popover-backdrop').classList.toggle('clear', id === 'typo-panel');
         const panel = document.getElementById(id);
         panel.classList.toggle('show');
+        panel.scrollTop = 0;
         const backdrop = document.getElementById('popover-backdrop');
         if (panel.classList.contains('show')) { backdrop.classList.add('show'); } else { backdrop.classList.remove('show'); }
     }
