@@ -30,6 +30,7 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 - Stop at the last ayah shown: in continuous mode with 5, 10 or a custom number of ayat, playback stops at the end of the group instead of turning the page. Needs ayah timings
 - Auto-highlights the current ayah and turns the page to follow it
 - Tap an ayah's number during continuous playback to jump to it
+- **Saved audio** (الصوت المحفوظ) — keeps recitations in a folder you choose and plays them without internet (see [Saved Audio](#saved-audio))
 - Fullscreen mode during playback (hides navigation, shows only player controls)
 
 ### English and Transliteration
@@ -203,11 +204,22 @@ This app includes support for Warsh-specific markers and rules:
 - Superscript Waw/Ya Madd handling via customized Madd letters field
 - Warsh dot marker (U+06EC)
 
+## Saved Audio
+
+Menu → **Saved audio** → **Choose a folder**. The folder can be one that a cloud app (pCloud, kDrive...) syncs on the device. Choose the same folder on each device to share the files.
+
+- Files are ordinary mp3s: `{reciter}/surah/001.mp3`, `{reciter}/ayah/001001.mp3`, and ayah timings in `{reciter}/timings/001.json`
+- The player looks in the folder first, and uses the internet only when a file is missing. With "Save what I listen to automatically" on, missing files are then saved
+- "Save this surah" and "Save all surahs" download ahead of time. Files already there are skipped
+- For offline use, the cloud app must keep the folder's files on the device, not only list them
+- The browser may ask for permission again after a restart
+- Choosing a folder needs a browser with `showDirectoryPicker()` (Chrome and Edge on computers; Chrome on recent Android). Other browsers keep the files inside the app when they support it. "Clear cache" deletes those, but never files in a chosen folder
+
 ## Browser Support
 
 Modern browsers (Chrome, Firefox, Safari, Edge). Works on mobile with responsive controls.
 
-Audio, English and ayah timings are loaded from the internet and need a connection.
+The Quran text, colors and font work offline after the first visit. Audio works offline once saved. English and Arabic meanings work offline only for what was already opened.
 
 ## Sources and Credits
 
