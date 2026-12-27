@@ -95,7 +95,8 @@
         .line select { flex: 1; min-width: 0; }
         .step { min-width: 46px; font-size: 1.4em !important; line-height: 1; }
         .a-pages { justify-content: center; }
-        .a-pages.hidden { display: none; }
+        .a-pages.hidden, .a-pages #stop-here.hidden { display: none; }
+        #controls #stop-here { line-height: 1.3; }
         #page-info { min-width: 5.5em; text-align: center; font-weight: 700; color: var(--accent); direction: ltr; }
         .a-opts { justify-content: space-between; flex-wrap: wrap; }
         #controls .check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-size: 0.95em; font-weight: 500; color: var(--text); cursor: pointer; }
@@ -110,7 +111,7 @@
         .controls-toggle { position: fixed; bottom: calc(11px + env(safe-area-inset-bottom)); inset-inline-end: max(12px, calc(50vw - 520px)); z-index: 1001; width: 46px; height: 46px; padding: 0; background: var(--field); color: var(--accent); border: 1.5px solid var(--accent); font-size: 1rem; line-height: 1; }
         body.controls-hidden { padding-bottom: 80px; }
         @media (min-width: 900px) {
-            #controls .grid { grid-template-columns: 1.5fr 1.2fr 1fr 0.7fr; grid-template-areas: "surah reciter listen ayat" "opts pages play play"; align-items: end; }
+            #controls .grid { grid-template-columns: 1.5fr 1.2fr 1fr 0.7fr; grid-template-areas: "surah reciter listen ayat" "pages pages pages pages" "opts opts play play"; align-items: end; }
             .a-opts { justify-content: flex-start; flex-wrap: nowrap; gap: 20px; white-space: nowrap; }
             header { display: grid; grid-template-columns: 1fr auto 1fr; }
             header > .tools:last-child { justify-self: end; }
@@ -315,6 +316,7 @@
                 <button id="ui-prev-page" class="step" onclick="changePage(-1)">‹</button>
                 <span id="page-info"></span>
                 <button id="ui-next-page" class="step" onclick="changePage(1)">›</button>
+                <label class="check" id="stop-here"><input type="checkbox" id="stop-box" onchange="saveState()"> <span id="ui-stop-here"></span></label>
             </div>
             <div class="a-opts line hide-on-fs">
                 <label class="check"><input type="checkbox" id="auto-next" onchange="saveState()"> <span id="ui-auto-next"></span></label>
@@ -628,6 +630,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             return `<div class="legend-row"><b style="color:${rule ? (window.colorVar || String)(rule.color) : 'inherit'}">${letter}</b><span>${say(ar, en)}</span></div>`;
         }).join('');
     }
+    function surahNameAr(n) { const o = document.getElementById('surah-select').options[n - 1]; return o ? (o.dataset.ar || o.text).replace(/^\d+\.\s*/, '') : ''; }
     function setTitle() {
         const h = document.getElementById('surah-title'), d = state.data;
         if (!d) { h.textContent = say('القارئ برواية ورش', 'Warsh Quran Reader'); return; }
@@ -641,7 +644,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         const text = {
             'ui-verses-label': ['الآيات', 'Ayat'], 'ui-all-opt': ['الكل', 'All'], 'ui-reciter-label': ['القارئ', 'Reciter'],
             'ui-listen-label': ['الاستماع', 'Listen'], 'ui-listen-ayah': ['آية آية', 'By ayah'], 'ui-listen-cont': ['متواصل', 'Continuous'],
-            'ui-auto-next': ['السورة التالية تلقائيًا', 'Auto next surah'], 'ui-loop-label': ['تكرار', 'Repeat'], 'ui-exit-fs': ['✕ خروج', '✕ Exit'],
+            'ui-stop-here': ['التوقف عند آخر آية معروضة', 'Stop at the last ayah shown'], 'ui-auto-next': ['السورة التالية تلقائيًا', 'Auto next surah'], 'ui-loop-label': ['تكرار', 'Repeat'], 'ui-exit-fs': ['✕ خروج', '✕ Exit'],
             'ui-search-title': ['البحث', 'Search'], 'ui-search-btn': ['بحث', 'Search'], 'ui-bm-title': ['العلامات المرجعية', 'Bookmarks'],
             'ui-legend-title': ['أحكام التجويد', 'Tajweed Rules'], 'ui-legend-close': ['إغلاق', 'Close'],
             'ui-sz-label': ['حجم النص', 'Arabic text size'], 'ui-lh-label': ['ارتفاع السطر', 'Line height'], 'ui-ws-label': ['المسافة بين الكلمات', 'Word spacing'],
@@ -970,8 +973,11 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
 
     // Original app functions
 
+    // Saved data that is missing or damaged must never stop the app from opening
+    function readSaved(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { console.warn('Ignored damaged ' + key); return null; } }
+
     function init() {
-        const saved = JSON.parse(localStorage.getItem('warsh_state'));
+        const saved = readSaved('warsh_state');
         if(saved) {
             state.surah = saved.surah || 1; 
             state.chunkSize = saved.chunkSize || 'all'; 
@@ -980,6 +986,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             document.getElementById('listen-mode').value = saved.listenMode === 'continuous' || (known && !hasAyahFiles(saved.reciter)) ? 'continuous' : 'ayah';
             fillReciters(saved.reciter);
             document.getElementById('auto-next').checked = !!saved.autoNext;
+            document.getElementById('stop-box').checked = !!saved.stopHere;
             englishMode = !!saved.english;
             if (saved.ayahLayout === 'line') ayahLayout = 'line';
             if(saved.theme === 'dark') document.body.classList.add('dark');
@@ -988,11 +995,10 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             updateNavVisibility();
         }
         document.getElementById('surah-select').value = state.surah;
-        const bm = JSON.parse(localStorage.getItem('warsh_bookmarks')); if(bm) bookmarks = bm;
-        renderBMList(); 
+        const bm = readSaved('warsh_bookmarks'); if (Array.isArray(bm)) bookmarks = bm.filter(b => b && b.s >= 1 && b.s <= 114 && b.v >= 1);
         updateUILanguage();
         changeSurah(state.surah, true);
-        const ghConfig = JSON.parse(localStorage.getItem('warsh_github_config'));
+        const ghConfig = readSaved('warsh_github_config');
         if (ghConfig) { document.getElementById('gh-token').value = ghConfig.token || ''; document.getElementById('gh-owner').value = ghConfig.owner || ''; document.getElementById('gh-repo').value = ghConfig.repo || ''; document.getElementById('gh-branch').value = ghConfig.branch || 'main'; document.getElementById('gh-path').value = ghConfig.path || 'tajweed-config.json'; }
         updateOverrideCount();
         injectDynamicCSS();
@@ -1004,6 +1010,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             reciter: document.getElementById('reciter-select').value,
             listenMode: document.getElementById('listen-mode').value,
             autoNext: document.getElementById('auto-next').checked,
+            stopHere: document.getElementById('stop-box').checked,
             english: englishMode,
             ayahLayout: ayahLayout,
             theme: document.body.classList.contains('dark') ? 'dark' : 'light',
@@ -1022,12 +1029,14 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     function navSurah(dir) { let next = state.surah + dir; if(next >= 1 && next <= 114) changeSurah(next); }
     function changeViewMode(mode) { const inp = document.getElementById('custom-chunk-input'); if (mode === 'custom') { inp.classList.add('show'); inp.focus(); } else { inp.classList.remove('show'); state.chunkSize = mode === 'all' ? 'all' : parseInt(mode); state.offset = 1; render(); } updateNavVisibility(); saveState(); }
     function setCustomChunk(val) { let n = parseInt(val); if (n && n > 0) { state.chunkSize = n; state.offset = 1; render(); updateNavVisibility(); saveState(); } }
-    function updateNavVisibility() { const nav = document.getElementById('page-controls'); if(state.chunkSize === 'all') nav.classList.add('hidden'); else nav.classList.remove('hidden'); }
+    function updateNavVisibility() { const nav = document.getElementById('page-controls'); if(state.chunkSize === 'all') nav.classList.add('hidden'); else nav.classList.remove('hidden'); document.getElementById('stop-here').classList.toggle('hidden', !isContinuous()); }
     function changePage(dir) { if(state.chunkSize === 'all') return; const next = state.offset + (dir * state.chunkSize); if(next >= 1 && next <= state.data.verses.length) { state.offset = next; render(); saveState(); } }
 
     async function loadData() {
         document.getElementById('status').innerText = say('جاري التحميل...', 'Loading...');
-        try { const wanted = state.surah; const res = await fetch(`data/${wanted}.json?v=${new Date().getTime()}`); if(!res.ok) throw new Error("File not found"); const data = await res.json(); data.id = wanted; state.data = data; setTitle(); document.getElementById('status').innerText = say('مستعد', 'Ready'); } catch(e) { document.getElementById('display').innerHTML = `<div style="color:var(--danger);text-align:center">Error: ${e.message}</div>`; }
+        try { const wanted = state.surah; const get = () => fetch(`data/${wanted}.json?v=${new Date().getTime()}`);
+            const res = await get().catch(() => new Promise(ok => setTimeout(ok, 800)).then(get)); // a first request can fail while the app is still starting
+            if(!res.ok) throw new Error("File not found"); const data = await res.json(); data.id = wanted; state.data = data; setTitle(); document.getElementById('status').innerText = say('مستعد', 'Ready'); } catch(e) { state.data = null; setTitle(); document.getElementById('status').innerText = ''; document.getElementById('display').innerHTML = `<div style="color:var(--danger);text-align:center;font-family:var(--ui);line-height:1.8">${say('تعذر تحميل السورة. تحقق من الاتصال.', 'Could not load this surah. Check your connection.')}<br><button onclick="changeSurah(state.surah, true)">${say('إعادة المحاولة', 'Try again')}</button></div>`; }
     }
 
     function render() {
@@ -1074,11 +1083,11 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         stat.innerText = say('جاري البحث...', 'Searching...'); let results = [];
         fullQuranCache.forEach((surahData, sIdx) => { surahData.verses.forEach((txt, vIdx) => { if (txt.includes(q)) { results.push({ s: sIdx + 1, v: vIdx + 1, name: surahData.name_en, txt: txt }); } }); });
         stat.innerText = say(`عدد النتائج: ${results.length}`, `Results: ${results.length}`);
-        if (results.length === 0) resDiv.innerHTML = ''; else { resDiv.innerHTML = results.map(r => `<div class="pop-item" onclick="jumpTo(${r.s}, ${r.v}); togglePanel('search-panel')"><div style="min-width:0"><strong>${say(`${r.s}. ${document.querySelectorAll("#surah-select option")[r.s - 1].dataset.ar.replace(/^\d+\.\s*/, "")}`, `${r.s}. ${r.name}`)} (${r.v})</strong><span class="snip">${r.txt.substring(0, 60)}...</span></div></div>`).join(''); }
+        if (results.length === 0) resDiv.innerHTML = ''; else { resDiv.innerHTML = results.map(r => `<div class="pop-item" onclick="jumpTo(${r.s}, ${r.v}); togglePanel('search-panel')"><div style="min-width:0"><strong>${say(`${r.s}. ${surahNameAr(r.s)}`, `${r.s}. ${r.name}`)} (${r.v})</strong><span class="snip">${r.txt.substring(0, 60)}...</span></div></div>`).join(''); }
     }
 
     function toggleBM(e, v) { e.stopPropagation(); const existingIdx = bookmarks.findIndex(b => b.s === state.surah && b.v === v); if(existingIdx >= 0) bookmarks.splice(existingIdx, 1); else bookmarks.push({s: state.surah, v: v, name: state.data.name_en}); localStorage.setItem('warsh_bookmarks', JSON.stringify(bookmarks)); render(); renderBMList(); }
-    function renderBMList() { const div = document.getElementById('bm-list'); if(bookmarks.length === 0) { div.innerHTML = say('لا توجد علامات مرجعية بعد.', 'No bookmarks yet.'); return; } div.innerHTML = bookmarks.map((b, i) => `<div class="pop-item" onclick="jumpTo(${b.s}, ${b.v})"><span>${b.s}. ${say(document.querySelectorAll("#surah-select option")[b.s - 1].dataset.ar.replace(/^\d+\.\s*/, ""), b.name)} (${b.v})</span><span style="color:var(--danger)" onclick="removeBM(event, ${i})">✕</span></div>`).join(''); }
+    function renderBMList() { const div = document.getElementById('bm-list'); if(bookmarks.length === 0) { div.innerHTML = say('لا توجد علامات مرجعية بعد.', 'No bookmarks yet.'); return; } div.innerHTML = bookmarks.map((b, i) => `<div class="pop-item" onclick="jumpTo(${b.s}, ${b.v})"><span>${b.s}. ${say(surahNameAr(b.s), b.name)} (${b.v})</span><span style="color:var(--danger)" onclick="removeBM(event, ${i})">✕</span></div>`).join(''); }
     function removeBM(e, i) { e.stopPropagation(); bookmarks.splice(i, 1); localStorage.setItem('warsh_bookmarks', JSON.stringify(bookmarks)); renderBMList(); render(); }
     async function jumpTo(s, v) { await changeSurah(s, true); if (state.chunkSize !== 'all') { const pageStart = Math.floor((v - 1) / state.chunkSize) * state.chunkSize + 1; state.offset = pageStart; } else { state.offset = v; } await render(); setTimeout(() => pick(v), 300); togglePanel('bm-panel'); }
     function pick(n) { document.getElementById('v_start').value = n; hl(n); if (contSeek && !isDevMode()) contSeek(n); }
@@ -1170,7 +1179,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         const current = document.getElementById('reciter-select').value;
         if (isContinuous()) { fillReciters(continuousReciter || current); continuousReciter = null; }
         else { if (!hasAyahFiles(current)) continuousReciter = current; fillReciters(current); }
-        saveState(); preloadTimings(); showAvailability();
+        saveState(); preloadTimings(); showAvailability(); updateNavVisibility();
     }
     function changeReciter() { continuousReciter = null; if (playing && isContinuous()) stop(); saveState(); preloadTimings(); showAvailability(); }
 
@@ -1213,6 +1222,12 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         const loopMax = parseInt(document.getElementById('loop-count').value) || 0;
         const wait = ms => new Promise(r => { stopRes = r; setTimeout(r, ms); });
         let timings = null, shown = 0, passes = 0, error = '', watcher = null;
+        // "Stop at the last ayah shown": cur is the ayah being recited, and the stop is the end of its group
+        let cur = 1, stoppedHere = false;
+        const stopping = () => state.chunkSize !== 'all' && document.getElementById('stop-box').checked;
+        // Just before the next ayah begins, so the page never turns first (ayat 1 and 2 of Al-Baqarah count as one)
+        const stopTime = n => { if (timings[n] && timings[n].joined) n++; return Math.min(timings[n - 1].end_time, timings[n] ? timings[n].start_time - 60 : Infinity); };
+        const groupEnd = n => Math.min(Math.ceil(n / state.chunkSize) * state.chunkSize, total);
 
         btn.innerText = say("⏸ إيقاف مؤقت", "⏸ Pause");
         btn.style.background = "";
@@ -1225,6 +1240,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             // Al-Baqarah: entries 1 and 2 are one ayah in the timings, so they share its time and light up together
             if (surah === 2 && total === 286 && list.length === 285) list = [list[0], { ...list[0], joined: true }, ...list.slice(1)];
             if (list.length === total) timings = list;
+            else if (stopping() && playing && !stopReq) st.innerText = say('التوقيت غير متاح: لا يمكن التوقف عند آخر آية معروضة', 'No timings: cannot stop at the last ayah shown');
         });
         // Starting at the beginning needs no timings; starting elsewhere does
         if (startOf() > 1) await Promise.race([ready, wait(8000)]);
@@ -1234,7 +1250,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             if (aud.readyState >= 1) { aud.onloadedmetadata = null; aud.currentTime = ms / 1000; }
             else aud.onloadedmetadata = () => { aud.onloadedmetadata = null; aud.currentTime = ms / 1000; };
         };
-        contSeek = n => { if (timings) seek(timings[n - 1].start_time); };
+        contSeek = n => { if (timings) { cur = n; seek(timings[n - 1].start_time); } };
 
         if (!stopReq) aud.src = `${src.base}${String(surah).padStart(3, '0')}.mp3`;
         while (!stopReq) {
@@ -1244,21 +1260,26 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
                 aud.onerror = () => { error = say("خطأ: تعذر تحميل التلاوة", "Error: could not load the recitation"); resolve(); };
                 const from = startOf();
                 // From ayah 1, start at 0 so the reciter's own opening is heard as recorded
+                cur = from > 1 && !timings ? 1 : from;
                 seek(from > 1 && timings ? timings[from - 1].start_time : 0);
                 st.innerText = from > 1 && !timings ? say("التوقيت غير متاح: التشغيل من أول السورة", "No timings: playing from the start of the surah") : say("تلاوة متواصلة", "Continuous recitation");
                 aud.play().catch(e => { if (e.name !== 'AbortError') { error = error || say("اضغط تشغيل مرة أخرى", "Press Play again"); resolve(); } });
                 clearInterval(watcher);
-                watcher = setInterval(() => {
+                const tick = () => {
                     if (!timings || aud.seeking || aud.paused || aud.readyState < 2) return;
                     const now = aud.currentTime * 1000;
                     const end = endOf();
-                    if (looping() && end < total && now >= timings[end - 1].end_time) { aud.pause(); resolve(); return; }
+                    if (looping() && end < total && now >= stopTime(end)) { aud.pause(); resolve(); return; }
+                    if (stopping() && now >= stopTime(groupEnd(cur))) { stoppedHere = true; aud.pause(); resolve(); return; }
                     let n = 0;
                     while (n < total && timings[n].start_time <= now + 20) n++;
-                    if (n && n !== shown && !timings[n - 1].quiet) { shown = n; followAyah(n); if (timings[n - 1].joined) { const el = document.getElementById('v' + (n - 1)); if (el) el.classList.add('active'); } st.innerText = say(`تلاوة متواصلة: آية ${n} / ${total}`, `Continuous: Ayah ${n} / ${total}`); }
-                }, 50);
+                    if (n && n !== shown && !timings[n - 1].quiet) { shown = cur = n; followAyah(n); if (timings[n - 1].joined) { const el = document.getElementById('v' + (n - 1)); if (el) el.classList.add('active'); } st.innerText = say(`تلاوة متواصلة: آية ${n} / ${total}`, `Continuous: Ayah ${n} / ${total}`); }
+                };
+                watcher = setInterval(tick, 50);
+                aud.ontimeupdate = tick; // keeps working when the phone slows timers down in the background
             });
             clearInterval(watcher);
+            aud.ontimeupdate = null;
             if (stopReq || error || !looping()) break;
             passes++;
             if (loopMax > 0 && passes >= loopMax) break;
@@ -1272,7 +1293,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         btn.innerText = say("▶ تشغيل", "▶ Play");
         btn.style.background = "";
         st.innerText = error || say("مستعد", "Ready");
-        if (!stopReq && !error && !looping()) playNextSurah(surah);
+        if (!stopReq && !error && !looping() && !stoppedHere && !stopping()) playNextSurah(surah);
     }
 
     function stop() { autoRun++; stopReq = true; aud.pause(); if (stopRes) stopRes(); playing = false; paused = false; const btn = document.getElementById('play-btn'); btn.innerText = englishMode ? "▶ Play" : "▶ تشغيل"; btn.style.background = ""; document.getElementById('status').innerText = englishMode ? "Ready" : "مستعد";}
@@ -1359,7 +1380,11 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
     // Keep room under the text for the control panel, whatever its height
     new ResizeObserver(() => { const h = document.getElementById('controls').offsetHeight; if (h) document.documentElement.style.setProperty('--ctl-h', h + 'px'); }).observe(document.getElementById('controls'));
     fillReciters();
-    init();
+    try { init(); } catch (e) {
+        console.error('Startup problem:', e);
+        try { updateUILanguage(); } catch (e2) { console.error(e2); }
+        changeSurah(state.surah >= 1 && state.surah <= 114 ? state.surah : 1);
+    }
     loadConfigFromServer();
     
 // OVERRIDES TO FIX FULLSCREEN & BLACK SCREEN BUG
