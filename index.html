@@ -229,6 +229,7 @@
             <button class="icon-btn" onclick="toggleFullScreen()" data-t="شاشة كاملة|Full screen">⛶</button>
             <button class="icon-btn" onclick="toggleEnglishMode()" id="eng-btn">EN</button>
             <button class="icon-btn" onclick="toggleTranslitMode()" id="translit-btn" data-t="النطق اللاتيني|Transliteration">Aa</button>
+            <button class="icon-btn" onclick="togglePanel('store-panel')" data-t="الصوت المحفوظ|Saved audio">💾</button>
             <button class="icon-btn" onclick="togglePanel('about-panel')" data-t="عن التطبيق|About">ⓘ</button>
             <button class="icon-btn" onclick="togglePanel('contact-panel')" data-t="اتصل بنا|Contact us">✉</button>
         </div>
@@ -251,6 +252,7 @@
         <button onclick="toggleMobileMenu(); toggleFullScreen()" id="mm-fs"><i>⛶</i><span></span></button>
         <button onclick="toggleMobileMenu(); toggleEnglishMode()" id="mm-eng"><i>EN</i><span></span></button>
         <button onclick="toggleMobileMenu(); toggleTranslitMode()" id="mm-translit"><i>Aa</i><span></span></button>
+        <button onclick="toggleMobileMenu(); togglePanel('store-panel')" id="mm-store"><i>💾</i><span></span></button>
         <button onclick="toggleMobileMenu(); togglePanel('about-panel')" id="mm-about"><i>ⓘ</i><span></span></button>
         <button onclick="toggleMobileMenu(); togglePanel('contact-panel')" id="mm-contact"><i>✉</i><span></span></button>
     </div>
@@ -267,6 +269,24 @@
         <h2 id="ui-legend-title"></h2>
         <div id="legend-list"></div>
         <button id="ui-legend-close" onclick="closeAllPanels()" style="margin-top:14px; width:100%;"></button>
+    </div>
+
+    <!-- Saved audio (offline) -->
+    <div id="store-panel" class="popover">
+        <h2 id="ui-store-title"></h2>
+        <p id="store-where" style="line-height:1.6; margin:0 0 10px"></p>
+        <button id="store-allow" class="primary" onclick="allowFolder()" style="width:100%; margin-bottom:10px"></button>
+        <button id="store-pick" onclick="pickFolder()" style="width:100%; margin-bottom:10px"></button>
+        <div id="store-tools">
+            <label style="display:flex; gap:8px; align-items:center; min-height:44px; cursor:pointer"><input type="checkbox" id="store-auto" onchange="setAutoSave(this.checked)"><span id="ui-store-auto"></span></label>
+            <p id="store-have" style="line-height:1.6; margin:4px 0 10px"></p>
+            <button id="store-surah" onclick="saveSurahAudio()" style="width:100%; margin-bottom:10px"></button>
+            <button id="store-all" onclick="saveReciterAudio()" style="width:100%; margin-bottom:10px"></button>
+        </div>
+        <div id="store-status" role="status" style="line-height:1.6; font-weight:700"></div>
+        <button id="store-cancel" onclick="cancelSaving()" style="width:100%; margin:10px 0; display:none"></button>
+        <button id="store-forget" onclick="forgetFolder()" style="width:100%; margin-top:4px"></button>
+        <button id="ui-store-close" onclick="closeAllPanels()" style="margin-top:10px; width:100%;"></button>
     </div>
 
     <!-- About and credits -->
@@ -741,11 +761,12 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
             'ui-flow-label': ['ترتيب الآيات', 'Ayah layout'], 'ui-flow-on': ['متتابعة كالمصحف', 'Continuous, like a mushaf'], 'ui-flow-off': ['كل آية في سطر', 'Each ayah on its own line'], 'ui-flow-note': ['مع الترجمة تبدأ كل آية في سطر جديد', 'With a translation, each ayah is always on its own line'],
             'ui-contact-name': ['د. هالة الوراق', 'Dr. Hala EL Ouarrak'], 'ui-contact-title': ['اتصل بنا', 'Contact us'], 'ui-contact-intro': ['للأسئلة أو الاقتراحات أو الإبلاغ عن خطأ:', 'For questions, suggestions or to report a mistake:'],
             'ui-contact-send': ['إرسال بريد', 'Send email'], 'ui-contact-copy': ['نسخ العنوان', 'Copy address'], 'ui-contact-close': ['إغلاق', 'Close'],
+            'ui-store-title': ['الصوت المحفوظ', 'Saved audio'], 'ui-store-auto': ['حفظ ما أستمع إليه تلقائيًا', 'Save what I listen to automatically'], 'ui-store-close': ['إغلاق', 'Close'],
             'ui-about-title': ['عن التطبيق', 'About'], 'ui-about-close': ['إغلاق', 'Close'],
             'ui-typo-title': ['إعدادات العرض', 'Display settings'], 'ui-reset-display': ['استعادة الإعدادات الافتراضية', 'Reset to default'], 'ui-typo-close': ['إغلاق', 'Close']
         };
         for (const id in text) document.getElementById(id).textContent = say(...text[id]);
-        const menu = { search: ['البحث', 'Search'], bm: ['العلامات', 'Bookmarks'], typo: ['إعدادات العرض', 'Display settings'], legend: ['أحكام التجويد', 'Tajweed rules'], theme: ['الوضع الليلي', 'Dark mode'], fs: ['شاشة كاملة', 'Full screen'], eng: ['English', 'العربية'], translit: ['النطق اللاتيني', 'Transliteration'], about: ['عن التطبيق', 'About'], contact: ['اتصل بنا', 'Contact us'] };
+        const menu = { search: ['البحث', 'Search'], bm: ['العلامات', 'Bookmarks'], typo: ['إعدادات العرض', 'Display settings'], legend: ['أحكام التجويد', 'Tajweed rules'], theme: ['الوضع الليلي', 'Dark mode'], fs: ['شاشة كاملة', 'Full screen'], eng: ['English', 'العربية'], translit: ['النطق اللاتيني', 'Transliteration'], store: ['الصوت المحفوظ', 'Saved audio'], about: ['عن التطبيق', 'About'], contact: ['اتصل بنا', 'Contact us'] };
         for (const k in menu) document.querySelector('#mm-' + k + ' span').textContent = say(...menu[k]);
         document.querySelector('#mm-eng i').textContent = document.getElementById('eng-btn').textContent = say('EN', 'ع');
         const labels = {
@@ -1370,7 +1391,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     if (isContinuous()) return playContinuous();
     if(playing) return; playing=true; paused=false; stopReq=false; const btn = document.getElementById('play-btn'); const reciter = document.getElementById('reciter-select').value; const sId = String(state.surah).padStart(3,'0'); const st = document.getElementById('status'); btn.innerText = englishMode ? "⏸ Pause" : "⏸ إيقاف مؤقت"; btn.style.background = "";
     let loopMax = parseInt(document.getElementById('loop-count').value) || 0; let loopCurrent = 0; const surah = state.surah; let heard = false;
-    while(true) { const start = parseInt(document.getElementById('v_start').value); const end = parseInt(document.getElementById('v_end').value); for(let a=start; a<=end; a++) { if(stopReq) break; const part = ayahAudio(reciter, a); if(!part) continue; hl(a); part.covers.forEach(n => { const el = document.getElementById('v' + n); if(el) el.classList.add('active'); }); const label = part.covers.join('-'); a = Math.max(...part.covers); st.innerText = englishMode ? `Playing Ayah ${label} / ${end}` : `تشغيل آية ${label} / ${end}`; aud.src = `https://everyayah.com/data/${reciter}/${sId}${String(part.file).padStart(3,'0')}.mp3`; try { await new Promise((resolve) => { stopRes = resolve; aud.onended = () => { heard = true; resolve(); }; aud.onerror = () => { console.error('Audio Err'); st.innerText = englishMode ? "Error: Audio not found" : "خطأ: الصوت غير موجود"; resolve(); }; aud.play().catch(resolve); }); } catch(e){} if(!stopReq) await new Promise(r=> { stopRes = r; setTimeout(r, 200); }); } 
+    while(true) { const start = parseInt(document.getElementById('v_start').value); const end = parseInt(document.getElementById('v_end').value); for(let a=start; a<=end; a++) { if(stopReq) break; const part = ayahAudio(reciter, a); if(!part) continue; hl(a); part.covers.forEach(n => { const el = document.getElementById('v' + n); if(el) el.classList.add('active'); }); const label = part.covers.join('-'); a = Math.max(...part.covers); st.innerText = englishMode ? `Playing Ayah ${label} / ${end}` : `تشغيل آية ${label} / ${end}`; const url = ayahUrl(reciter, surah, part.file), local = await audioSource(ayahPath(reciter, surah, part.file), url); if(stopReq) break; aud.src = local; try { await new Promise((resolve) => { stopRes = resolve; aud.onended = () => { heard = true; resolve(); }; aud.onerror = () => { console.error('Audio Err'); st.innerText = englishMode ? "Error: Audio not found" : "خطأ: الصوت غير موجود"; resolve(); }; aud.play().catch(resolve); }); } catch(e){} if(!stopReq) await new Promise(r=> { stopRes = r; setTimeout(r, 200); }); } 
         if(stopReq || !document.getElementById('loop-box').checked) break; loopCurrent++; if(loopMax > 0 && loopCurrent >= loopMax) break; st.innerText = englishMode ? "Looping..." : "جاري التكرار..."; await new Promise(r=> { stopRes = r; setTimeout(r, 500); }); } 
     playing=false; paused=false; btn.innerText = englishMode ? "▶ Play" : "▶ تشغيل"; btn.style.background = ""; st.innerText = englishMode ? "Ready" : "مستعد"; 
     // "heard": if no file could be played (offline), do not run through the surahs
@@ -1404,6 +1425,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         if (!timingCache[key]) {
             timingCache[key] = fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${surah}&read=${src.read}`)
                 .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .catch(async () => { const f = await savedFile(timingPath(reciter, surah)); if (!f) throw new Error('no timings'); return JSON.parse(await f.text()); })
                 .then(list => list.filter(t => t.ayah >= 1).sort((a, b) => a.ayah - b.ayah))
                 .catch(() => { delete timingCache[key]; return []; });
         }
@@ -1509,7 +1531,8 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         };
         contSeek = n => { if (timings) { cur = n; seek(timings[n - 1].start_time); } };
 
-        if (!stopReq) aud.src = `${src.base}${String(surah).padStart(3, '0')}.mp3`;
+        const file = await audioSource(surahPath(reciter, surah), surahUrl(reciter, surah));
+        if (!stopReq) aud.src = file;
         while (!stopReq) {
             await new Promise(resolve => {
                 stopRes = resolve;
@@ -1557,6 +1580,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     function togglePanel(id) { 
         document.querySelectorAll('.popover').forEach(p => { if(p.id !== id) p.classList.remove('show'); }); 
         if (id === 'legend-panel') renderLegend();
+        if (id === 'store-panel') drawStore();
         if (id === 'about-panel') loadSerajVersion();
         if (id === 'typo-panel') { closeWord(); syncDisplay(); }
         document.getElementById('popover-backdrop').classList.toggle('clear', id === 'typo-panel');
@@ -1617,8 +1641,10 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
     }
     // Removes the downloaded copies of the app, text and audio. Bookmarks, settings and colors stay.
     async function clearSavedFiles() {
-        if (!confirm(say('سيتم حذف الملفات المحفوظة للاستخدام دون اتصال، ثم إعادة التحميل. العلامات والإعدادات لن تتغير.', 'This deletes files saved for offline use, then reloads. Bookmarks and settings stay.'))) return;
+        if (!confirm(say('سيتم حذف الملفات المحفوظة للاستخدام دون اتصال، ثم إعادة التحميل. العلامات والإعدادات والملفات في المجلد الذي اخترته لن تتغير.', 'This deletes files saved for offline use, then reloads. Bookmarks, settings and files in the folder you chose stay.'))) return;
         if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+        await storeLoaded;
+        if (store && store.kind === 'app') { const names = []; for await (const n of store.dir.keys()) names.push(n); for (const n of names) await store.dir.removeEntry(n, { recursive: true }).catch(() => {}); }
         location.reload();
     }
 
@@ -1636,6 +1662,181 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
     }
     async function loadConfigFromServer() { try { const res = await fetch('tajweed-config.json?t=' + Date.now()); if (res.ok) { const config = await res.json(); setConfig(config); console.log('Loaded config from server'); injectDynamicCSS(); if (state.data) render(); updateOverrideCount(); } } catch(e) { console.log('No server config, using localStorage'); } }
 
+    // ===== SAVED AUDIO =====
+    // Audio is kept as ordinary mp3 files in a folder the user chooses (which may be one that a cloud app syncs):
+    //   {reciter}/surah/001.mp3   {reciter}/ayah/001001.mp3   {reciter}/timings/001.json
+    // Browsers without a folder picker (Safari, Firefox) keep the same files inside the app instead.
+    const canPick = 'showDirectoryPicker' in window;
+    const canKeep = !!(navigator.storage && navigator.storage.getDirectory && window.FileSystemFileHandle && 'createWritable' in FileSystemFileHandle.prototype);
+    const three = n => String(n).padStart(3, '0');
+    const reciterFolder = v => RECITER_EN[v].replace(/[^A-Za-z0-9 -]/g, '').trim();
+    const surahPath = (v, s) => [reciterFolder(v), 'surah', three(s) + '.mp3'], surahUrl = (v, s) => `${CONTINUOUS_SOURCES[v].base}${three(s)}.mp3`;
+    const ayahPath = (v, s, a) => [reciterFolder(v), 'ayah', three(s) + three(a) + '.mp3'], ayahUrl = (v, s, a) => `https://everyayah.com/data/${v}/${three(s)}${three(a)}.mp3`;
+    const timingPath = (v, s) => [reciterFolder(v), 'timings', three(s) + '.json'];
+
+    let store = null;      // { kind: 'folder' | 'app', dir }
+    let autoSave = true, saving = null, lastBlob = '', storeNote = '';
+    try { autoSave = localStorage.getItem('warsh_autosave') !== '0'; } catch (e) {}
+
+    // The browser can only remember a chosen folder in its own small database
+    function remember(mode, action) {
+        return new Promise((ok, no) => {
+            const open = indexedDB.open('warsh-store', 1);
+            open.onupgradeneeded = () => open.result.createObjectStore('kv');
+            open.onerror = () => no(open.error);
+            open.onsuccess = () => { const t = open.result.transaction('kv', mode), q = action(t.objectStore('kv')); t.oncomplete = () => { open.result.close(); ok(q.result); }; t.onabort = t.onerror = () => { open.result.close(); no(t.error); }; };
+        });
+    }
+    const storeLoaded = (async () => {
+        try {
+            const saved = await remember('readonly', kv => kv.get('store'));
+            if (saved && saved.kind === 'folder' && canPick) store = saved;
+            else if (saved && saved.kind === 'app' && canKeep) store = { kind: 'app', dir: await navigator.storage.getDirectory() };
+        } catch (e) { console.warn('Saved audio is not available:', e); }
+    })();
+    async function access() { // 'none' | 'granted' | 'prompt' | 'denied'
+        await storeLoaded;
+        if (!store) return 'none';
+        if (store.kind === 'app') return 'granted';
+        try { return await store.dir.queryPermission({ mode: 'readwrite' }); } catch (e) { return 'denied'; }
+    }
+    // The browser may ask again after a restart, and only in answer to a tap
+    async function unlockStore() {
+        if (await access() !== 'prompt') return;
+        try { await store.dir.requestPermission({ mode: 'readwrite' }); } catch (e) { console.warn(e); }
+    }
+    async function folderOf(path, create) { let d = store.dir; for (const name of path.slice(0, -1)) d = await d.getDirectoryHandle(name, { create }); return d; }
+    const within = (ms, job) => Promise.race([job, new Promise((_, no) => setTimeout(() => no(new Error('too slow')), ms))]);
+    async function savedFile(path) {
+        if (await access() !== 'granted') return null;
+        try {
+            const read = async () => { const f = await (await (await folderOf(path)).getFileHandle(path.at(-1))).getFile(); if (!f.size) return null; await f.slice(0, 1).arrayBuffer(); return f; };
+            return await within(8000, read()); // a cloud folder may list files that are not on the device yet
+        } catch (e) { return null; }
+    }
+    // Downloads to the folder. The file appears only once it is complete.
+    async function saveFile(path, url, signal) {
+        const res = await fetch(url, { signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const out = await (await (await folderOf(path, true)).getFileHandle(path.at(-1), { create: true })).createWritable();
+        await res.body.pipeTo(out, { signal });
+    }
+    // What the player should load: the saved file, or the internet address (and then keep a copy)
+    async function audioSource(path, url) {
+        const f = await savedFile(path);
+        if (lastBlob) { URL.revokeObjectURL(lastBlob); lastBlob = ''; }
+        if (f) return lastBlob = URL.createObjectURL(new Blob([f], { type: 'audio/mpeg' }));
+        if (autoSave && await access() === 'granted') autoKeep(path, url);
+        return url;
+    }
+    let keepChain = Promise.resolve();
+    const keepWaiting = new Set();
+    function autoKeep(path, url) {
+        const key = path.join('/');
+        if (keepWaiting.has(key)) return;
+        keepWaiting.add(key);
+        keepChain = keepChain.then(async () => {
+            try {
+                if (await savedFile(path)) return;
+                await saveFile(path, url);
+                if (path[1] === 'surah') { const v = Object.keys(RECITER_EN).find(k => reciterFolder(k) === path[0]); await saveTimings(v, parseInt(path[2])); }
+            } catch (e) { await tidy(path); storeNote = saveProblem(e); }
+            finally { keepWaiting.delete(key); if (document.getElementById('store-panel').classList.contains('show')) drawStore(); }
+        });
+    }
+    async function saveTimings(v, s, signal) {
+        const path = timingPath(v, s);
+        if (!(await savedFile(path))) try { await saveFile(path, `https://www.mp3quran.net/api/v3/ayat_timing?surah=${s}&read=${CONTINUOUS_SOURCES[v].read}`, signal); } catch (e) { if (e.name === 'AbortError') throw e; await tidy(path); }
+    }
+    async function tidy(path) { // a failed download can leave an empty file
+        try { const d = await folderOf(path), f = await (await d.getFileHandle(path.at(-1))).getFile(); if (!f.size) await d.removeEntry(path.at(-1)); } catch (e) {}
+    }
+    function saveProblem(e) {
+        if (e.name === 'QuotaExceededError') return say('لا توجد مساحة كافية.', 'There is not enough space.');
+        if (['NotAllowedError', 'NotFoundError', 'NoModificationAllowedError', 'InvalidStateError'].includes(e.name)) return say('تعذرت الكتابة في المجلد. اختره مرة أخرى.', 'Could not write to the folder. Choose it again.');
+        return say('توقف الحفظ. تحقق من الاتصال ثم أعد المحاولة؛ ما حُفظ لن يُحمَّل مرة أخرى.', 'Saving stopped. Check your connection and try again; saved files will not be downloaded twice.');
+    }
+
+    async function useStore(next) {
+        store = next; storeNote = '';
+        try { await remember('readwrite', kv => next ? kv.put(next.kind === 'folder' ? next : { kind: 'app' }, 'store') : kv.delete('store')); } catch (e) { console.warn(e); }
+        drawStore();
+    }
+    async function pickFolder() {
+        cancelSaving();
+        if (!canPick) { try { if (navigator.storage.persist) navigator.storage.persist(); await useStore({ kind: 'app', dir: await navigator.storage.getDirectory() }); } catch (e) { storeNote = saveProblem(e); drawStore(); } return; }
+        try { await useStore({ kind: 'folder', dir: await showDirectoryPicker({ id: 'warsh-audio', mode: 'readwrite', startIn: 'music' }) }); }
+        catch (e) { if (e.name !== 'AbortError') { storeNote = say('لم يسمح المتصفح باستخدام هذا المجلد. جرّب مجلدًا آخر.', 'The browser did not allow this folder. Try another one.'); drawStore(); } }
+    }
+    async function allowFolder() { await unlockStore(); drawStore(); }
+    function forgetFolder() { cancelSaving(); useStore(null); } // the files themselves are left alone
+    function setAutoSave(on) { autoSave = on; try { localStorage.setItem('warsh_autosave', on ? '1' : '0'); } catch (e) {} }
+    function cancelSaving() { if (saving) saving.abort(); }
+
+    async function saveList(list) { // [{ path, url, after }]
+        if (saving || await access() !== 'granted') return;
+        const job = saving = new AbortController();
+        let done = 0; storeNote = '';
+        try {
+            for (const x of list) {
+                storeNote = say(`جاري الحفظ: ${done + 1} / ${list.length}`, `Saving: ${done + 1} / ${list.length}`); drawStore();
+                if (!(await savedFile(x.path))) try { await saveFile(x.path, x.url, job.signal); } catch (e) { await tidy(x.path); throw e; }
+                if (x.after) await x.after(job.signal);
+                done++;
+            }
+            storeNote = say('✓ تم الحفظ', '✓ Saved');
+        } catch (e) {
+            storeNote = job.signal.aborted ? say(`تم الإيقاف بعد ${done} / ${list.length}`, `Stopped after ${done} / ${list.length}`) : saveProblem(e);
+        }
+        saving = null; drawStore();
+    }
+    const fullItem = (v, s) => ({ path: surahPath(v, s), url: surahUrl(v, s), after: signal => saveTimings(v, s, signal) });
+    function saveSurahAudio() {
+        const v = document.getElementById('reciter-select').value, s = state.surah;
+        if (!state.data) return;
+        if (isContinuous()) return hasSurah(v, s) ? saveList([fullItem(v, s)]) : undefined;
+        const files = new Set(state.data.verses.map((_, i) => ayahAudio(v, i + 1)).filter(Boolean).map(p => p.file));
+        return saveList([...files].map(a => ({ path: ayahPath(v, s, a), url: ayahUrl(v, s, a) })));
+    }
+    function saveReciterAudio() {
+        const v = document.getElementById('reciter-select').value;
+        if (!confirm(say('سيتم حفظ كل السور كاملة لهذا القارئ. قد يتجاوز الحجم 1 غيغابايت، فالأفضل استخدام الواي فاي. هل تريد المتابعة؟', 'This saves every full surah by this reciter. It can be more than 1 GB, so Wi-Fi is best. Continue?'))) return;
+        return saveList(Array.from({ length: 114 }, (_, i) => i + 1).filter(s => hasSurah(v, s)).map(s => fullItem(v, s)));
+    }
+
+    let drawRun = 0;
+    async function drawStore() {
+        const run = ++drawRun, $ = id => document.getElementById(id), show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+        const a = await access();
+        if (run !== drawRun) return;
+        const v = $('reciter-select').value, name = store && store.kind === 'folder' ? store.dir.name : '';
+        $('store-where').textContent =
+            a === 'none' ? (canPick ? say('اختر مجلدًا لحفظ التلاوات والاستماع إليها دون اتصال. يمكنك اختيار مجلد يزامنه تطبيق التخزين السحابي على جهازك.', 'Choose a folder to keep recitations and listen without internet. It can be a folder that your cloud app syncs on this device.')
+                : canKeep ? say('هذا المتصفح لا يسمح باختيار مجلد. يمكن حفظ التلاوات داخل التطبيق على هذا الجهاز.', 'This browser cannot use a folder. Recitations can be kept inside the app on this device.')
+                : say('هذا المتصفح لا يدعم حفظ التلاوات. استخدم Chrome أو Edge.', 'This browser cannot save recitations. Use Chrome or Edge.'))
+            : store.kind === 'app' ? say('التلاوات محفوظة داخل التطبيق على هذا الجهاز.', 'Recitations are kept inside the app on this device.')
+            : a === 'granted' ? say(`المجلد: ${name}`, `Folder: ${name}`)
+            : say(`يحتاج المتصفح إلى إذنك لاستخدام المجلد: ${name}`, `The browser needs your permission to use the folder: ${name}`);
+        show('store-allow', a === 'prompt'); $('store-allow').textContent = say('السماح باستخدام المجلد', 'Allow access to the folder');
+        show('store-pick', canPick || (canKeep && a === 'none'));
+        $('store-pick').textContent = !canPick ? say('الحفظ داخل التطبيق', 'Save inside the app') : a === 'none' ? say('اختيار مجلد', 'Choose a folder') : say('تغيير المجلد', 'Change folder');
+        show('store-tools', a === 'granted');
+        $('store-auto').checked = autoSave;
+        $('store-surah').textContent = isContinuous() ? say('حفظ هذه السورة', 'Save this surah') : say('حفظ آيات هذه السورة', 'Save this surah, ayah by ayah');
+        $('store-all').textContent = say(`حفظ كل السور: ${reciterName(v)}`, `Save all surahs: ${reciterName(v)}`);
+        $('store-surah').disabled = $('store-all').disabled = !!saving;
+        show('store-cancel', !!saving); $('store-cancel').textContent = say('إيقاف الحفظ', 'Stop saving');
+        show('store-forget', store && store.kind === 'folder'); $('store-forget').textContent = say('التوقف عن استخدام المجلد (تبقى الملفات)', 'Stop using this folder (files stay)');
+        $('store-status').textContent = storeNote;
+        if (a !== 'granted') return;
+        let surahs = 0, ayat = 0, bytes = 0;
+        for (const kind of ['surah', 'ayah']) try {
+            for await (const f of (await folderOf([reciterFolder(v), kind, ''])).values()) if (f.kind === 'file' && f.name.endsWith('.mp3')) { const size = (await f.getFile()).size; if (size) { bytes += size; kind === 'surah' ? surahs++ : ayat++; } }
+        } catch (e) {}
+        const mb = (bytes / 1e6).toFixed(bytes < 1e8 ? 1 : 0);
+        if (run === drawRun) $('store-have').textContent = say(`${reciterName(v)}: ${surahs} من ${114 - ((CONTINUOUS_SOURCES[v].missing || []).length)} سورة كاملة، ${ayat} ملف آية (${mb} م.ب)`, `${reciterName(v)}: ${surahs} of ${114 - ((CONTINUOUS_SOURCES[v].missing || []).length)} full surahs, ${ayat} ayah files (${mb} MB)`);
+    }
+
     // Keep room under the text for the control panel, whatever its height
     new ResizeObserver(() => { const h = document.getElementById('controls').offsetHeight; if (h) document.documentElement.style.setProperty('--ctl-h', h + 'px'); }).observe(document.getElementById('controls'));
     fillReciters();
@@ -1650,6 +1851,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 const originalTogglePlay = window.togglePlay || async function() {};
 window.togglePlay = async function() {
     if (!playing && !showAvailability()) return;
+    if (!playing) await unlockStore();
     document.body.classList.add('is-fullscreen');
     if (!document.fullscreenElement && !document.webkitFullscreenElement) { try { if (document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen().catch(()=>{}); } else if (document.documentElement.webkitRequestFullscreen) { await document.documentElement.webkitRequestFullscreen(); } } catch (e) { console.warn("Fullscreen blocked", e); } }
     if (!playing) { play(); } else { const btn = document.getElementById('play-btn'); if (!paused) { aud.pause(); paused = true; btn.innerText = englishMode ? "▶ Resume" : "▶ استئناف"; btn.style.background = ""; } else { aud.play(); paused = false; btn.innerText = englishMode ? "⏸ Pause" : "⏸ إيقاف مؤقت"; btn.style.background = ""; } }
