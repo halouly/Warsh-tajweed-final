@@ -34,6 +34,7 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 
 ### English and Transliteration
 - **Tap a word** — shows its English meaning; works with English mode off
+- With the Arabic interface, the card also gives an Arabic definition of difficult words, from *As-Siraj fi Bayan Gharib al-Quran*. The English interface shows English only
 - Words that Warsh reads differently from Hafs are marked in the card (see [Word Meanings](#word-meanings))
 - English translation (Saheeh International) under each ayah
 - English is matched to the Warsh ayah numbering, not shown by Hafs ayah number (see [Ayah Numbering](#ayah-numbering))
@@ -52,6 +53,8 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 - Adjustable text size, line height, word spacing, and content width
 - Ayah layout: continuous like a mushaf, or each ayah on its own line
 - Tajweed legend panel explaining each color rule
+- Contact us panel
+- About panel with the credits for all recitations, translations and definitions
 
 ### Developer Mode
 A built-in Dev Mode for customizing the Tajweed engine:
@@ -161,6 +164,8 @@ The word meanings come from a word list for the Hafs reading, so each Warsh word
 - Pronunciation rules, such as يُومِنُونَ for يُؤْمِنُونَ, are not marked because the word is the same
 - Entries are `surah:ayah.word`, counted as stored in `data/`. If you add or remove a word in an ayah, update its entries
 
+**Arabic definitions** are loaded from the QuranEnc.com API (`arabic_seraj`) when a word is tapped. `findPhrase()` links each entry to its word or phrase in the ayah; an entry that cannot be matched safely is not shown. QuranEnc's terms: do not change the text, and credit the source and version. The credit is in the app's About panel, which loads the current version number, and in [Sources and Credits](#sources-and-credits).
+
 ## Configuration
 
 The app loads configuration from two sources (in order):
@@ -210,6 +215,11 @@ Audio, English and ayah timings are loaded from the internet and need a connecti
 | Full-surah audio and ayah timings | [MP3Quran API](https://mp3quran.net/ar/api) |
 | English translation (Saheeh International) | [Al Quran Cloud](https://alquran.cloud/api) |
 | Word meanings | [Quran.com API](https://api-docs.quran.com) |
+| Arabic definitions: *As-Siraj fi Bayan Gharib al-Quran* (السراج في بيان غريب القرآن) by Muhammad al-Khudayri, version 1.0.1 | [QuranEnc.com](https://quranenc.com/ar/browse/arabic_seraj) |
+
+## Contact
+
+Dr. Hala EL Ouarrak (د. هالة الوراق): [h.elouarrak@hlearn.ca](mailto:h.elouarrak@hlearn.ca)
 
 ## License
 
