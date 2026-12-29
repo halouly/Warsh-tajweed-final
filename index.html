@@ -201,7 +201,8 @@
         .screen { max-width: 640px; margin: 0 auto; padding: 14px 16px 0; font-size: calc(1rem + var(--menu-fs-offset, 0rem)); }
         .screen button { font-size: 1em; }
         .screen-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-bottom: 10px; }
-        .screen-head h2 { margin: 0; font-size: 1.35em; color: var(--accent); }
+        .screen-head h2 { margin: 0; min-width: 0; font-size: 1.35em; color: var(--accent); }
+        .lang { min-height: 46px; padding: 4px 16px; border-radius: 23px; color: var(--accent); border-color: var(--accent); font-weight: 700; }
         .round { width: 46px; height: 46px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
         .round svg { width: 22px; height: 22px; }
         #tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; background: var(--panel); border-top: 1px solid var(--border); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); justify-content: center; }
@@ -244,7 +245,14 @@
         .ix-row .name { font-family: 'Amiri', serif; font-size: 1.35em; line-height: 1.5; }
         .ix-row .p { color: var(--muted); font-size: 0.95em; flex: none; }
         .ix-row[aria-current] { background: var(--active-bg); }
-        .ix-head { font-weight: 700; padding: 16px 4px 6px; border-bottom: 2px solid var(--accent); }
+        .ix-head { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; font-weight: 700; padding: 14px 4px 6px; background: none; border: none; border-bottom: 2px solid var(--accent); border-radius: 0; text-align: start; }
+        .ix-head span { color: var(--accent); font-weight: 600; font-size: 0.9em; }
+        #scope-bar { display: none; font-family: var(--ui); align-items: center; gap: 8px; max-width: var(--max-w); margin: 10px auto 0; padding: 6px 12px; }
+        #scope-bar.show { display: flex; } .is-fullscreen #scope-bar, body:not([data-view="read"]) #scope-bar { display: none; }
+        #scope-bar .step { min-height: 44px; padding: 0; } #scope-bar button:disabled { opacity: 0.35; }
+        #scope-name { flex: 1; min-width: 0; text-align: center; line-height: 1.5; } #scope-name strong { display: block; color: var(--accent); } #scope-name small { display: block; color: var(--muted); font-size: 0.85rem; }
+        #scope-all { min-height: 44px; font-size: 0.9rem; }
+        .next-part { display: block; width: 100%; margin-top: 24px; min-height: 50px; font-family: var(--ui); word-spacing: normal; line-height: 1.5; color: var(--accent); font-weight: 600; }
         #ix-goto { display: none; gap: 8px; margin: 6px 0; } #ix-goto.show { display: flex; } #ix-goto input { flex: 1; min-width: 0; }
         .more-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 58px; background: none; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 6px 4px; text-align: start; }
         .more-row i { font-style: normal; width: 32px; text-align: center; font-size: 1.15em; flex: none; } .more-row span { flex: 1; } .more-row b { color: var(--accent); }
@@ -278,7 +286,7 @@
 </head>
 <body data-view="home">
     <main id="home-screen" class="screen">
-        <div class="screen-head"><h2 id="home-title"></h2><button class="round" id="home-search" onclick="togglePanel('search-panel')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></button></div>
+        <div class="screen-head"><h2 id="home-title"></h2><span class="line"><button class="lang" onclick="toggleEnglishMode()"></button><button class="round" id="home-search" onclick="togglePanel('search-panel')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></button></span></div>
         <div class="continue"><button class="go" onclick="continueReading()"><span class="box" id="cont-n"></span><span style="min-width:0"><small id="cont-label"></small><strong id="cont-name"></strong><small id="cont-ayah"></small></span></button><button class="round" id="cont-play" onclick="continueReading(true)">▶</button></div>
         <section class="day">
             <div class="day-head"><small><span id="day-title"></span> · <span id="day-ref"></span></small><span><button class="round" id="day-mark" onclick="markDay()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button> <button class="round" id="day-share" onclick="shareDay()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.300"/><circle cx="17" cy="6" r="2.300"/><circle cx="17" cy="18" r="2.300"/><path d="m8 11 7-4M8 13l7 4"/></svg></button></span></div>
@@ -286,7 +294,7 @@
         </section>
     </main>
     <main id="index-screen" class="screen">
-        <div class="screen-head"><h2 id="ix-title"></h2><button class="round" id="ix-search" onclick="togglePanel('search-panel')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></button></div>
+        <div class="screen-head"><h2 id="ix-title"></h2><span class="line"><button class="lang" onclick="toggleEnglishMode()"></button><button class="round" id="ix-search" onclick="togglePanel('search-panel')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></button></span></div>
         <div id="ix-recent-box"><div class="chips-label" id="ix-recent-label"></div><div class="chips" id="ix-recent"></div></div>
         <div class="chips-label" id="ix-quick-label"></div><div class="chips" id="ix-quick"></div>
         <div id="ix-tabs" role="tablist"></div>
@@ -421,6 +429,7 @@
     </div>
 
     <div id="popover-backdrop" class="popover-backdrop" onclick="closeAllPanels()"></div>
+    <div id="scope-bar"><button class="step" id="scope-prev" onclick="stepScope(-1)">‹</button><div id="scope-name"><strong></strong><small></small></div><button class="step" id="scope-next" onclick="stepScope(1)">›</button><button id="scope-all" onclick="leaveScope()"></button></div>
     <div id="display">اختر سورة...</div>
 
     <div id="controls">
@@ -1345,7 +1354,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         if(saved) {
             state.surah = saved.surah || 1; 
             state.chunkSize = saved.chunkSize || 'all'; 
-            state.offset = saved.offset || 1;
+            state.offset = state.chunkSize === 'all' ? 1 : Math.floor(((saved.offset || 1) - 1) / state.chunkSize) * state.chunkSize + 1;
             const known = ALL_RECITERS.some(r => r.value === saved.reciter);
             document.getElementById('listen-mode').value = saved.listenMode === 'continuous' || (known && !hasAyahFiles(saved.reciter)) ? 'continuous' : 'ayah';
             fillReciters(saved.reciter);
@@ -1389,12 +1398,12 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         }));
     }
 
-    async function changeSurah(id, skipOffsetReset) { if (playing && isContinuous()) stop(); state.surah = parseInt(id); if(englishMode) { fetchTranslation(state.surah).then(() => render()); fetchWordByWord(state.surah).then(() => render()); } if(!skipOffsetReset) state.offset = 1; document.getElementById('surah-select').value = state.surah; saveState(); if (openWord && openWord.s !== state.surah) closeWord(); await loadData(); render(); preloadTimings(); showAvailability(); }
-    function navSurah(dir) { let next = state.surah + dir; if(next >= 1 && next <= 114) changeSurah(next); }
-    function changeViewMode(mode) { const inp = document.getElementById('custom-chunk-input'); if (mode === 'custom') { inp.classList.add('show'); inp.focus(); } else { inp.classList.remove('show'); state.chunkSize = mode === 'all' ? 'all' : parseInt(mode); state.offset = 1; render(); } updateNavVisibility(); saveState(); }
-    function setCustomChunk(val) { let n = parseInt(val); if (n && n > 0) { state.chunkSize = n; state.offset = 1; render(); updateNavVisibility(); saveState(); } }
+    async function changeSurah(id, skipOffsetReset) { if (playing && isContinuous()) stop(); state.surah = parseInt(id); if(englishMode) { fetchTranslation(state.surah).then(() => render()); fetchWordByWord(state.surah).then(() => render()); } if (scope && !inScope(state.surah)) setScope(null); if(!skipOffsetReset) state.offset = firstShown(); document.getElementById('surah-select').value = state.surah; saveState(); if (openWord && openWord.s !== state.surah) closeWord(); await loadData(); render(); preloadTimings(); showAvailability(); }
+    function navSurah(dir) { let next = state.surah + dir; if(next >= 1 && next <= 114 && (!scope || inScope(next))) changeSurah(next); }
+    function changeViewMode(mode) { const inp = document.getElementById('custom-chunk-input'); if (mode === 'custom') { inp.classList.add('show'); inp.focus(); } else { inp.classList.remove('show'); state.chunkSize = mode === 'all' ? 'all' : parseInt(mode); state.offset = firstShown(); render(); } updateNavVisibility(); saveState(); }
+    function setCustomChunk(val) { let n = parseInt(val); if (n && n > 0) { state.chunkSize = n; state.offset = firstShown(); render(); updateNavVisibility(); saveState(); } }
     function updateNavVisibility() { const nav = document.getElementById('page-controls'); if(state.chunkSize === 'all') nav.classList.add('hidden'); else nav.classList.remove('hidden'); document.getElementById('stop-here').classList.toggle('hidden', !isContinuous()); }
-    function changePage(dir) { if(state.chunkSize === 'all') return; const next = state.offset + (dir * state.chunkSize); if(next >= 1 && next <= state.data.verses.length) { state.offset = next; render(); saveState(); } }
+    function changePage(dir) { if(state.chunkSize === 'all') return; const next = state.offset + (dir * state.chunkSize); if(next >= firstShown() && next <= lastShown()) { state.offset = next; render(); saveState(); } }
 
     async function loadData() {
         document.getElementById('status').innerText = say('جاري التحميل...', 'Loading...');
@@ -1415,7 +1424,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         }
         if (englishMode && ayahMap() === false) html += '<div class="trans-note" style="text-align:center">English is not available for this surah right now.</div>';
         let startIdx = state.offset - 1; 
-        let endIdx = state.chunkSize === 'all' ? state.data.verses.length : Math.min(startIdx + state.chunkSize, state.data.verses.length); 
+        let endIdx = state.chunkSize === 'all' ? lastShown() : Math.min(startIdx + state.chunkSize, lastShown()); 
         const chunk = state.data.verses.slice(startIdx, endIdx);
         chunk.forEach((txt, i) => { 
             let n = startIdx + i + 1; 
@@ -1432,7 +1441,9 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         });
         div.classList.toggle('with-trans', englishMode || translitMode);
         div.classList.toggle('by-line', ayahLayout === 'line');
+        if (scope && endIdx === lastShown()) html += nextPart();
         div.innerHTML = html; 
+        drawScope();
         if (openWord) drawWord();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if(state.chunkSize !== 'all') document.getElementById('page-info').innerText = `${state.offset}-${endIdx}`; 
@@ -1559,7 +1570,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         const run = ++autoRun, reciter = document.getElementById('reciter-select').value;
         let next = finished + 1;
         while (next <= 114 && !hasSurah(reciter, next)) next++;
-        if (next > 114) return;
+        if (next > 114 || (scope && !inScope(next))) return;
         await changeSurah(next);
         // Stop pressed, another surah chosen, or the text failed to load: do not start
         if (run !== autoRun || playing || state.surah !== next || !state.data || state.data.id !== next) return;
@@ -1570,7 +1581,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
     function followAyah(n) {
         const size = state.chunkSize;
         if (size !== 'all' && (n < state.offset || n >= state.offset + size)) {
-            state.offset = Math.floor((n - 1) / size) * size + 1;
+            state.offset = pageStart(n);
             render();
             saveState();
         }
@@ -1593,10 +1604,10 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         let timings = null, shown = 0, passes = 0, error = '', watcher = null;
         // "Stop at the last ayah shown": cur is the ayah being recited, and the stop is the end of its group
         let cur = 1, stoppedHere = false;
-        const stopping = () => state.chunkSize !== 'all' && document.getElementById('stop-box').checked;
+        const stopping = () => (state.chunkSize !== 'all' && document.getElementById('stop-box').checked) || (!!scope && lastShown() < total); // the hizb or juz ends inside this surah
         // Just before the next ayah begins, so the page never turns first (ayat 1 and 2 of Al-Baqarah count as one)
         const stopTime = n => { if (timings[n] && timings[n].joined) n++; return Math.min(timings[n - 1].end_time, timings[n] ? timings[n].start_time - 60 : Infinity); };
-        const groupEnd = n => Math.min(Math.ceil(n / state.chunkSize) * state.chunkSize, total);
+        const groupEnd = n => state.chunkSize !== 'all' && document.getElementById('stop-box').checked ? Math.min(pageStart(n) + state.chunkSize - 1, lastShown()) : lastShown();
 
         btn.innerText = say("⏸ إيقاف مؤقت", "⏸ Pause");
         btn.style.background = "";
@@ -1791,26 +1802,74 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
     });
 
     let going = 0;
-    async function goTo(s, v = 1, start = false) {
-        const run = ++going;
-        if (playing && s !== state.surah) stop();
+    async function goTo(s, v = 1, start = false, part = null) {
+        const run = ++going, samePart = (part && part.kind + part.n) === (scope && scope.kind + scope.n);
+        if (playing && (s !== state.surah || !samePart)) stop();
+        setScope(part);
         readPos = 0;
         setView('read');
         if (state.surah !== s || !state.data) await changeSurah(s, true);
         if (run !== going || !state.data || state.surah !== s) return;
-        state.offset = state.chunkSize === 'all' ? 1 : Math.floor((v - 1) / state.chunkSize) * state.chunkSize + 1;
+        state.offset = state.chunkSize === 'all' ? firstShown() : pageStart(v);
         render(); saveState(); noteRead(s, v);
-        if (v > 1) { $id('v_start').value = v; setTimeout(() => { if (run === going && state.surah === s) pick(v); }, 300); }
-        else if (contSeek) contSeek(1);
+        if (v > firstShown()) { $id('v_start').value = v; setTimeout(() => { if (run === going && state.surah === s) pick(v); }, 300); }
+        else if (contSeek) contSeek(v);
         if (start && !playing) togglePlay();
     }
-    function continueReading(start) { const r = recent[0] || { s: 1, v: 1 }; if (start && playing) { pauseResume(); return; } goTo(r.s, r.v, start); }
-    function goPage(p) { p = Math.min(604, Math.max(1, parseInt(p) || 1)); goTo(...PAGES[p - 1]); }
+    function continueReading(start) { const r = recent[0] || { s: 1, v: 1 }; if (start && playing) { pauseResume(); return; } openRecent(r, start); }
+    function goPage(p) { p = Math.min(604, Math.max(1, parseInt(p) || 1)); openPart('page', p); }
+
+    // ===== READING ONE PART: a hizb, a quarter, a juz or a page =====
+    // scope: { kind, n, from: [surah, entry], to: first entry after it }. The reader shows its ayat one surah at a time.
+    let scope = null;
+    const PARTS = { hizb: { list: QUARTERS, step: 4, count: 60 }, quarter: { list: QUARTERS, step: 1, count: 240 }, juz: { list: QUARTERS, step: 8, count: 30 }, page: { list: PAGES, step: 1, count: 604 } };
+    function part(kind, n) {
+        const p = PARTS[kind];
+        if (!p || !(n >= 1 && n <= p.count)) return null;
+        return { kind, n, from: p.list[(n - 1) * p.step], to: p.list[n * p.step] || [115, 1] };
+    }
+    const lastSurah = p => p.to[1] === 1 ? p.to[0] - 1 : p.to[0];
+    const inScope = s => s >= scope.from[0] && s <= lastSurah(scope);
+    const firstShown = () => scope && state.surah === scope.from[0] ? scope.from[1] : 1;
+    const lastShown = () => scope && state.surah === scope.to[0] ? scope.to[1] - 1 : state.data ? state.data.verses.length : 1;
+    const pageStart = n => firstShown() + Math.floor((n - firstShown()) / state.chunkSize) * state.chunkSize;
+    function partName(p) {
+        if (p.kind === 'quarter') return `${say('الحزب', 'Hizb')} ${Math.ceil(p.n / 4)} · ${say(['الربع الأول', 'الربع الثاني', 'الربع الثالث', 'الربع الرابع'][(p.n - 1) % 4], ['1st', '2nd', '3rd', '4th'][(p.n - 1) % 4] + ' quarter')}`;
+        return { hizb: say('الحزب', 'Hizb'), juz: say('الجزء', 'Juz'), page: say('صفحة', 'Page') }[p.kind] + ' ' + p.n;
+    }
+    function setScope(p) {
+        scope = p;
+        [...$id('surah-select').options].forEach((o, i) => { o.hidden = o.disabled = !!p && !inScope(i + 1); });
+        drawScope();
+    }
+    function openPart(kind, n) { const p = part(kind, parseInt(n)); if (p) goTo(p.from[0], p.from[1], false, p); }
+    function openRecent(r, start) {
+        const p = r.k ? part(r.k, r.n) : null, at = [r.s, r.v];
+        goTo(r.s, r.v, start, p && atOrBefore(p.from, at) && !atOrBefore(p.to, at) ? p : null);
+    }
+    function stepScope(d) { if (scope) openPart(scope.kind, scope.n + d); }
+    function leaveScope() { const r = recent[0] && recent[0].s === state.surah ? recent[0].v : firstShown(); goTo(state.surah, r); }
+    function drawScope() {
+        $id('scope-bar').classList.toggle('show', !!scope);
+        $id('ui-prev-surah').disabled = !!scope && !inScope(state.surah - 1); $id('ui-next-surah').disabled = !!scope && !inScope(state.surah + 1);
+        if (!scope) return;
+        const [name, where] = $id('scope-name').children;
+        name.textContent = partName(scope);
+        where.textContent = `${surahName(state.surah)} ${firstShown()} - ${lastShown()}`;
+        $id('scope-prev').disabled = scope.n <= 1; $id('scope-next').disabled = scope.n >= PARTS[scope.kind].count;
+        $id('scope-prev').setAttribute('aria-label', say('السابق', 'Previous')); $id('scope-next').setAttribute('aria-label', say('التالي', 'Next'));
+        $id('scope-all').textContent = say('السورة كاملة', 'Full surah');
+    }
+    function nextPart() { // the button after the last ayah
+        if (inScope(state.surah + 1)) return `<button class="next-part" onclick="navSurah(1)">${say('التالي: سورة', 'Next:')} ${surahName(state.surah + 1)}</button>`;
+        const p = part(scope.kind, scope.n + 1);
+        return p ? `<button class="next-part" onclick="stepScope(1)">${say('التالي:', 'Next:')} ${partName(p)}</button>` : '';
+    }
 
     // Remembers the last ayah read in each of the latest surahs
     function noteRead(s, v) {
         if (view !== 'read' && !playing) return;
-        recent = [{ s, v }, ...recent.filter(r => r.s !== s)].slice(0, 6);
+        recent = [scope ? { s, v, k: scope.kind, n: scope.n } : { s, v }, ...recent.filter(r => r.s !== s)].slice(0, 6);
         try { localStorage.setItem('warsh_recent', JSON.stringify(recent)); } catch (e) {}
     }
     let scrollTimer = 0;
@@ -1841,10 +1900,10 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
     const today = () => { const d = new Date(); return DAY_AYAT[Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5) % DAY_AYAT.length]; };
     async function drawHome() {
         const r = recent[0], s = r ? r.s : 1, [ds, dv, en] = today();
-        $id('home-title').textContent = say('القارئ برواية ورش', 'Warsh Quran Reader');
+        $id('home-title').textContent = say('القارئ برواية ورش', 'Warsh Quran');
         $id('cont-n').textContent = s; $id('cont-name').textContent = surahName(s);
         $id('cont-label').textContent = r ? say('متابعة القراءة', 'Continue reading') : say('ابدأ القراءة', 'Start reading');
-        $id('cont-ayah').textContent = r ? say(`آية ${r.v}`, `Ayah ${r.v}`) : '';
+        const rp = r && r.k && part(r.k, r.n); $id('cont-ayah').textContent = r ? (rp ? partName(rp) + ' · ' : '') + say(`آية ${r.v}`, `Ayah ${r.v}`) : '';
         $id('day-title').textContent = say('آية اليوم', 'Ayah of the day'); $id('day-ref').textContent = ayahRef(ds, dv);
         $id('day-en').textContent = englishMode ? en : '';
         $id('day-mark').classList.toggle('saved', bookmarks.some(b => b.s === ds && b.v === dv));
@@ -1873,18 +1932,18 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
         const chip = (text, s, v) => `<button onclick="goTo(${s}, ${v})">${text}</button>`;
         $id('ix-title').textContent = say('الفهرس', 'Index');
         $id('ix-recent-box').style.display = recent.length ? '' : 'none';
-        $id('ix-recent-label').textContent = say('آخر قراءة', 'Last read'); $id('ix-recent').innerHTML = recent.map(r => chip(ayahRef(r.s, r.v), r.s, r.v)).join('');
+        $id('ix-recent-label').textContent = say('آخر قراءة', 'Last read'); $id('ix-recent').innerHTML = recent.map((r, i) => `<button onclick="openRecent(recent[${i}])">${ayahRef(r.s, r.v)}</button>`).join('');
         $id('ix-quick-label').textContent = say('روابط سريعة', 'Quick links'); $id('ix-quick').innerHTML = QUICK.map(s => chip(surahName(s), s, 1)).join('');
         $id('ix-tabs').innerHTML = IX_TABS.map(([k, ar, en]) => `<button role="tab" aria-selected="${k === ixTab}" onclick="setIxTab('${k}')">${say(ar, en)}</button>`).join('');
         $id('ix-goto').classList.toggle('show', ixTab === 'page'); $id('ix-page').placeholder = say('رقم الصفحة (1 - 604)', 'Page number (1 - 604)'); $id('ix-page').setAttribute('aria-label', $id('ix-page').placeholder); $id('ix-go').textContent = say('اذهب', 'Go');
         const now = recent[0] ? [recent[0].s, recent[0].v] : [1, 1];
-        const row = (n, title, small, ar, [s, v], on, long) => `<button class="ix-row"${on ? ' aria-current="true"' : ''} onclick="goTo(${s}, ${v})"><span class="n">${n}</span><span class="t"><strong>${title}</strong><small>${small}</small></span>${ar ? `<span class="ar${long ? ' long' : ''}" lang="ar">${ar}</span>` : ''}</button>`;
+        const row = (n, title, small, ar, go, on, long) => `<button class="ix-row"${on ? ' aria-current="true"' : ''} onclick="${go}"><span class="n">${n}</span><span class="t"><strong>${title}</strong><small>${small}</small></span>${ar ? `<span class="ar${long ? ' long' : ''}" lang="ar">${ar}</span>` : ''}</button>`;
         const last = list => list.reduce((k, p, i) => atOrBefore(p, now) ? i : k, 0);
         let html;
-        if (ixTab === 'surah') html = SURAH_INFO.map(([type, meaning, page], i) => { const place = type === 'm' ? say('مكية', 'Makkan') : say('مدنية', 'Madinan'); return row(i + 1, englishMode ? surahName(i + 1) : `<span class="name">سورة ${surahName(i + 1)}</span>`, say(place, `${meaning} · ${place} · p. ${page}`), englishMode ? surahNameAr(i + 1) : `<span class="p" style="font-family:var(--ui);font-size:0.65em">صفحة ${page}</span>`, [i + 1, 1], i + 1 === now[0]); }).join('');
-        else if (ixTab === 'page') { const on = last(PAGES); html = PAGES.map((p, i) => row(i + 1, say(`صفحة ${i + 1}`, `Page ${i + 1}`), ayahRef(...p), '', p, i === on)).join(''); }
-        else if (ixTab === 'juz') { const list = QUARTERS.filter((_, i) => i % 8 === 0), on = last(list); html = list.map((q, i) => row(i + 1, say(`الجزء ${i + 1}`, `Juz ${i + 1}`), ayahRef(q[0], q[1]), q[2], q, i === on, true)).join(''); }
-        else { const on = last(QUARTERS); html = QUARTERS.map((q, i) => (i % 4 ? '' : `<div class="ix-head">${say(`الحزب ${i / 4 + 1}`, `Hizb ${i / 4 + 1}`)}</div>`) + row(['1', '¼', '½', '¾'][i % 4], [say('البداية', 'Start'), say('الربع', 'Quarter'), say('النصف', 'Half'), say('ثلاثة أرباع', 'Three quarters')][i % 4], ayahRef(q[0], q[1]), q[2], q, i === on, true)).join(''); }
+        if (ixTab === 'surah') html = SURAH_INFO.map(([type, meaning, page], i) => { const place = type === 'm' ? say('مكية', 'Makkan') : say('مدنية', 'Madinan'); return row(i + 1, englishMode ? surahName(i + 1) : `<span class="name">سورة ${surahName(i + 1)}</span>`, say(place, `${meaning} · ${place} · p. ${page}`), englishMode ? surahNameAr(i + 1) : `<span class="p" style="font-family:var(--ui);font-size:0.65em">صفحة ${page}</span>`, `goTo(${i + 1}, 1)`, i + 1 === now[0]); }).join('');
+        else if (ixTab === 'page') { const on = last(PAGES); html = PAGES.map((p, i) => row(i + 1, say(`صفحة ${i + 1}`, `Page ${i + 1}`), ayahRef(...p), '', `openPart('page', ${i + 1})`, i === on)).join(''); }
+        else if (ixTab === 'juz') { const list = QUARTERS.filter((_, i) => i % 8 === 0), on = last(list); html = list.map((q, i) => row(i + 1, say(`الجزء ${i + 1}`, `Juz ${i + 1}`), ayahRef(q[0], q[1]), q[2], `openPart('juz', ${i + 1})`, i === on, true)).join(''); }
+        else { const on = last(QUARTERS); html = QUARTERS.map((q, i) => (i % 4 ? '' : `<button class="ix-head" onclick="openPart('hizb', ${i / 4 + 1})">${say(`الحزب ${i / 4 + 1}`, `Hizb ${i / 4 + 1}`)}<span>${say('الحزب كاملًا', 'Whole hizb')}</span></button>`) + row(i % 4 + 1, [say('الربع الأول', '1st quarter'), say('الربع الثاني', '2nd quarter'), say('الربع الثالث', '3rd quarter'), say('الربع الرابع', '4th quarter')][i % 4], ayahRef(q[0], q[1]), q[2], `openPart('quarter', ${i + 1})`, i === on, true)).join(''); }
         $id('ix-list').innerHTML = html;
     }
 
@@ -1897,6 +1956,8 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
         $id('more-list').innerHTML = rows.map(([icon, ar, en, act, state]) => `<button class="more-row" onclick="${act}"><i>${icon}</i><span>${say(ar, en)}</span>${state ? `<b>${on}</b>` : ''}</button>`).join('');
     }
     function drawScreens() {
+        document.querySelectorAll('.lang').forEach(b => { b.textContent = say('English', 'العربية'); b.lang = say('en', 'ar'); });
+        drawScope();
         const names = { home: ['الرئيسية', 'Home'], index: ['السور', 'Surahs'], marks: ['العلامات', 'Bookmarks'], more: ['المزيد', 'More'] };
         document.querySelectorAll('#tabbar button').forEach(b => { b.querySelector('span').textContent = say(...names[b.dataset.go]); if (b.dataset.go === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
         $id('marks-title').textContent = say('العلامات المرجعية', 'Bookmarks');
