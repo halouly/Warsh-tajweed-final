@@ -42,6 +42,15 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 - Latin transliteration
 - English interface: labels, surah and reciter names, and a left-to-right layout. The Quran text stays right to left. The choice is remembered
 
+### Screens
+- **Home** (الرئيسية): continue where you stopped, and an ayah of the day that can be bookmarked, shared or opened in its surah
+- **Surahs** (السور): last read, quick links, and lists by **surah, page (604), juz (30) and hizb (60, with quarters)**
+- **Bookmarks** (العلامات) and **More** (المزيد): every panel and setting
+- The reader opens from any of these. The phone's back button returns to the previous screen
+- A small player stays visible when a recitation is playing and the reader is closed
+
+Pages, juz and hizb follow the Madinah Mushaf in the Warsh reading. The positions are stored in `PAGES` and `QUARTERS` in `index.html`, using the ayah numbers of the files in `data/`.
+
 ### Navigation
 - All 114 surahs with Arabic names
 - View all ayahs or paginate by 5, 10, or a custom number
@@ -231,6 +240,7 @@ The Quran text, colors and font work offline after the first visit. Audio works 
 | Word meanings | [Quran.com API](https://api-docs.quran.com) |
 | Arabic definitions: *As-Siraj fi Bayan Gharib al-Quran* (السراج في بيان غريب القرآن) by Muhammad al-Khudayri, version 1.0.1 | [QuranEnc.com](https://quranenc.com/ar/browse/arabic_seraj) |
 | Arabic definitions: *Kalimat al-Quran* (كلمات القرآن) by Hasanayn Muhammad Makhluf, and *at-Tibyan fi Tafsir Gharib al-Quran* (التبيان في تفسير غريب القرآن) by Ibn al-Haim | [Quranpedia.net](https://quranpedia.net) |
+| Page, juz and hizb positions: Madinah Mushaf in the Warsh reading, King Fahd Glorious Quran Printing Complex ([data files](https://github.com/thetruetruth/quran-data-kfgqpc)); hizb quarters from [Quranpedia.net](https://quranpedia.net) | [qurancomplex.gov.sa](https://qurancomplex.gov.sa) |
 | Word types and roots: Quranic Arabic Corpus, by Dr. Kais Dukes (GNU GPL) | [corpus.quran.com](https://corpus.quran.com) |
 
 ## Contact
