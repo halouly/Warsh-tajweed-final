@@ -43,8 +43,9 @@ The engine automatically detects and highlights Tajweed rules in the Quranic tex
 - English interface: labels, surah and reciter names, and a left-to-right layout. The Quran text stays right to left. The choice is remembered
 
 ### Screens
-- **Home** (الرئيسية): continue where you stopped, and an ayah of the day that can be bookmarked, shared or opened in its surah
+- **Home** (الرئيسية): language button, continue where you stopped, and an ayah of the day that can be bookmarked, shared or opened in its surah
 - **Surahs** (السور): last read, quick links, and lists by **surah, page (604), juz (30) and hizb (60, with quarters)**
+- Choosing a hizb, a quarter, a juz or a page shows **only its ayat**, one surah at a time, with buttons for the next part and for the full surah. Playback stops at the end of the part. See `part()` and `scope` in `index.html`
 - **Bookmarks** (العلامات) and **More** (المزيد): every panel and setting
 - The reader opens from any of these. The phone's back button returns to the previous screen
 - A small player stays visible when a recitation is playing and the reader is closed
