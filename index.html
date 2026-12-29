@@ -28,7 +28,8 @@
         }
 
         * { font-variant-numeric: lining-nums tabular-nums; box-sizing: border-box; }
-        html, body { overflow-x: hidden; max-width: 100vw; }
+        html { overflow-x: hidden; }
+        body { overflow-x: clip; max-width: 100vw; } /* clip, not hidden: hidden stops the header from staying at the top */
         body { font-family: 'Amiri', serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: calc(var(--ctl-h) + 24px); transition: background 0.3s, color 0.3s; }
         header, #controls, .popover, .mobile-menu, .modal, .letter-popup, .dev-banner { font-family: var(--ui); }
         button, select, input { font-family: inherit; font-size: 1rem; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--field-border); background: var(--field); color: var(--text); }
@@ -120,7 +121,7 @@
         @media (min-width: 900px) {
             #controls .grid { grid-template-columns: 1.5fr 1.2fr 1fr 0.7fr; grid-template-areas: "surah reciter listen ayat" "pages pages pages pages" "opts opts play play"; align-items: end; }
             .a-opts { justify-content: flex-start; flex-wrap: nowrap; gap: 20px; white-space: nowrap; }
-            header { display: grid; grid-template-columns: 1fr auto 1fr; }
+            header { display: grid; grid-template-columns: auto 1fr auto auto; }
             header > .tools:last-child { justify-self: end; }
             header .hamburger { display: none; }
         }
@@ -178,7 +179,7 @@
 
         @media (max-width: 768px) {
             header { padding: 4px 8px; }
-            header > div.tools:first-of-type { display: none; }
+            header > .line + .tools { display: none; }
             .hamburger { display: block; }
             #display { padding: 18px 12px; }
             .with-trans .verse, .by-line .verse { padding: 8px 6px; }
@@ -190,6 +191,64 @@
         @media (min-width: 769px) { .mobile-menu, .mobile-menu-overlay { display: none !important; } }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+        /* ===== SCREENS: home, index, bookmarks, more, and the reader ===== */
+        .screen, #tabbar, #mini { display: none; font-family: var(--ui); }
+        body:not([data-view="read"]) { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+        body.has-mini:not([data-view="read"]) { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+        body:not([data-view="read"]) > header, body:not([data-view="read"]) #display, body:not([data-view="read"]) #controls, body:not([data-view="read"]) .controls-toggle { display: none; }
+        body[data-view="home"] #home-screen, body[data-view="index"] #index-screen, body[data-view="marks"] #marks-screen, body[data-view="more"] #more-screen { display: block; }
+        .screen { max-width: 640px; margin: 0 auto; padding: 14px 16px 0; font-size: calc(1rem + var(--menu-fs-offset, 0rem)); }
+        .screen button { font-size: 1em; }
+        .screen-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-bottom: 10px; }
+        .screen-head h2 { margin: 0; font-size: 1.35em; color: var(--accent); }
+        .round { width: 46px; height: 46px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
+        .round svg { width: 22px; height: 22px; }
+        #tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; background: var(--panel); border-top: 1px solid var(--border); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); justify-content: center; }
+        body:not([data-view="read"]) #tabbar { display: flex; }
+        #tabbar button { flex: 1; max-width: 160px; min-width: 0; background: none; border: none; padding: 2px; color: var(--muted); font-size: 0.85rem; line-height: 1.5; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        #tabbar i { display: grid; place-items: center; width: 62px; height: 32px; border-radius: 16px; }
+        #tabbar svg { width: 25px; height: 25px; }
+        #tabbar [aria-current] { color: var(--accent); font-weight: 700; }
+        #tabbar [aria-current] i { background: var(--active-bg); }
+        #mini { position: fixed; bottom: calc(86px + env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0 auto; width: min(94vw, 608px); z-index: 1000; background: var(--accent); color: var(--on-accent); border-radius: 14px; padding: 6px 8px; align-items: center; gap: 4px; }
+        body.has-mini:not([data-view="read"]) #mini { display: flex; }
+        #mini button { background: none; border: none; color: inherit; min-height: 44px; min-width: 44px; }
+        #mini-title { flex: 1; text-align: start; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .continue { display: flex; align-items: center; gap: 14px; background: var(--active-bg); border-radius: 22px; padding: 14px; margin-bottom: 18px; }
+        .continue .go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; background: none; border: none; padding: 0; text-align: start; }
+        .continue .box { min-width: 56px; height: 56px; padding: 0 6px; border-radius: 14px; background: var(--panel); display: grid; place-items: center; font-weight: 700; font-size: 1.3em; flex: none; }
+        .continue small { display: block; color: var(--muted); font-size: 0.85em; line-height: 1.5; }
+        .continue strong { display: block; font-size: 1.15em; line-height: 1.6; }
+        .continue .round { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-size: 1em; }
+        .day { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 8px 14px 12px; }
+        .day-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .day-head small { color: var(--muted); font-size: 0.88em; }
+        .day-head > span { flex: none; white-space: nowrap; }
+        .day .round { width: 44px; height: 44px; background: none; border: none; color: var(--accent); }
+        .day .round svg { width: 20px; height: 20px; } .day .round.saved svg { fill: currentColor; }
+        #day-open { display: block; width: 100%; background: none; border: none; padding: 0; }
+        #day-ar { display: block; font-family: 'Amiri', serif; direction: rtl; font-size: 1.4rem; line-height: 1.9; text-align: center; }
+        #day-en { display: block; direction: ltr; text-align: center; font-size: 0.92em; line-height: 1.5; color: var(--muted); } #day-en:empty { display: none; }
+        .chips-label { font-size: 0.95em; font-weight: 600; margin: 12px 0 8px; color: var(--muted); }
+        .chips { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+        .chips button { flex: none; border-radius: 24px; min-height: 44px; padding: 6px 20px; background: var(--panel); color: var(--accent); font-weight: 600; }
+        #ix-tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; background: var(--bg); margin: 10px -16px 0; padding: 8px 16px; }
+        #ix-tabs button { flex: 1; min-width: 0; min-height: 44px; border-radius: 22px; background: none; border-color: transparent; padding: 4px; font-weight: 600; color: var(--muted); }
+        #ix-tabs [aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+        .ix-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 8px 4px; background: none; border: none; border-bottom: 1px solid var(--border); border-radius: 0; text-align: start; content-visibility: auto; contain-intrinsic-size: auto 66px; }
+        .ix-row .n { width: 2.6em; flex: none; font-weight: 600; text-align: center; }
+        .ix-row .t { flex: 1; min-width: 0; } .ix-row .t strong { display: block; color: var(--accent); font-size: 1.08em; line-height: 1.6; } .ix-row .t small { display: block; color: var(--muted); font-size: 0.88em; line-height: 1.5; }
+        .ix-row .ar { font-family: 'Amiri', serif; direction: rtl; font-size: 1.45em; line-height: 1.7; max-width: 58%; text-align: right; }
+        .ix-row .ar.long { font-size: 1.15em; }
+        .ix-row .name { font-family: 'Amiri', serif; font-size: 1.35em; line-height: 1.5; }
+        .ix-row .p { color: var(--muted); font-size: 0.95em; flex: none; }
+        .ix-row[aria-current] { background: var(--active-bg); }
+        .ix-head { font-weight: 700; padding: 16px 4px 6px; border-bottom: 2px solid var(--accent); }
+        #ix-goto { display: none; gap: 8px; margin: 6px 0; } #ix-goto.show { display: flex; } #ix-goto input { flex: 1; min-width: 0; }
+        .more-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 58px; background: none; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 6px 4px; text-align: start; }
+        .more-row i { font-style: normal; width: 32px; text-align: center; font-size: 1.15em; flex: none; } .more-row span { flex: 1; } .more-row b { color: var(--accent); }
+        #surah-title { background: none; border: none; padding: 4px 8px; cursor: pointer; }
 
         /* ===== DEV MODE ===== */
         .letter-unit:hover { outline: 2px solid #8b5cf6; outline-offset: 1px; }
@@ -217,9 +276,34 @@
         .color-preview, .color-input { flex: none; }
     </style>
 </head>
-<body>
+<body data-view="home">
+    <main id="home-screen" class="screen">
+        <div class="screen-head"><h2 id="home-title"></h2><button class="round" id="home-search" onclick="togglePanel('search-panel')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></button></div>
+        <div class="continue"><button class="go" onclick="continueReading()"><span class="box" id="cont-n"></span><span style="min-width:0"><small id="cont-label"></small><strong id="cont-name"></strong><small id="cont-ayah"></small></span></button><button class="round" id="cont-play" onclick="continueReading(true)">▶</button></div>
+        <section class="day">
+            <div class="day-head"><small><span id="day-title"></span> · <span id="day-ref"></span></small><span><button class="round" id="day-mark" onclick="markDay()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button> <button class="round" id="day-share" onclick="shareDay()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.300"/><circle cx="17" cy="6" r="2.300"/><circle cx="17" cy="18" r="2.300"/><path d="m8 11 7-4M8 13l7 4"/></svg></button></span></div>
+            <button id="day-open" onclick="openDay()"><span id="day-ar" lang="ar"></span><span id="day-en" lang="en"></span></button>
+        </section>
+    </main>
+    <main id="index-screen" class="screen">
+        <div class="screen-head"><h2 id="ix-title"></h2><button class="round" id="ix-search" onclick="togglePanel('search-panel')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></button></div>
+        <div id="ix-recent-box"><div class="chips-label" id="ix-recent-label"></div><div class="chips" id="ix-recent"></div></div>
+        <div class="chips-label" id="ix-quick-label"></div><div class="chips" id="ix-quick"></div>
+        <div id="ix-tabs" role="tablist"></div>
+        <form id="ix-goto" onsubmit="event.preventDefault(); goPage(this.p.value)"><input name="p" type="number" min="1" max="604" inputmode="numeric" id="ix-page"><button class="primary" id="ix-go"></button></form>
+        <div id="ix-list" role="tabpanel"></div>
+    </main>
+    <main id="marks-screen" class="screen"><div class="screen-head"><h2 id="marks-title"></h2></div><div id="marks-list"></div></main>
+    <main id="more-screen" class="screen"><div class="screen-head"><h2 id="more-title"></h2></div><div id="more-list"></div></main>
+    <div id="mini"><button id="mini-title" onclick="setView('read')"></button><button id="mini-pause" onclick="pauseResume()"></button><button id="mini-stop" onclick="stop(); drawMini()">⏹</button></div>
+    <nav id="tabbar">
+        <button data-go="home" onclick="setView('home')"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></i><span></span></button>
+        <button data-go="index" onclick="setView('index')"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.500v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-13c-3-.5-6 0-8 1.500zM12 6v13"/></svg></i><span></span></button>
+        <button data-go="marks" onclick="setView('marks')"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg></i><span></span></button>
+        <button data-go="more" onclick="setView('more')"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="19" cy="12" r="1.300"/></svg></i><span></span></button>
+    </nav>
     <header>
-        <button class="hamburger" onclick="toggleMobileMenu()">☰</button>
+        <div class="line"><button class="hamburger" onclick="toggleMobileMenu()">☰</button><button class="icon-btn" id="home-btn" onclick="setView('home')" data-t="الرئيسية|Home"><span style="display:block;width:24px;height:24px;margin:auto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span></button></div>
         <div class="tools">
             <button class="icon-btn" onclick="togglePanel('search-panel')" data-t="البحث|Search">🔍</button>
             <button class="icon-btn" onclick="togglePanel('bm-panel')" data-t="العلامات|Bookmarks">★</button>
@@ -233,7 +317,7 @@
             <button class="icon-btn" onclick="togglePanel('about-panel')" data-t="عن التطبيق|About">ⓘ</button>
             <button class="icon-btn" onclick="togglePanel('contact-panel')" data-t="اتصل بنا|Contact us">✉</button>
         </div>
-        <h1 id="surah-title">القارئ برواية ورش</h1>
+        <h1 id="surah-title" role="button" tabindex="0" onclick="setView('index')" onkeydown="if(event.key==='Enter')setView('index')">القارئ برواية ورش</h1>
         <div class="tools">
             <span id="dev-badge" class="dev-badge" onclick="toggleDevMode()">Dev Mode</span>
             <button class="icon-btn" id="dev-panel-btn" style="display:none" onclick="openDevPanel()">🎨</button>
@@ -705,6 +789,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         ['معاني الكلمات بالإنجليزية', 'English word meanings', 'https://quran.com', 'Quran.com'],
         ['معاني الكلمات بالعربية: السراج في بيان غريب القرآن، لمحمد الخضيري', 'Arabic word definitions: As-Siraj fi Bayan Gharib al-Quran, by Muhammad al-Khudayri', 'https://quranenc.com/ar/browse/arabic_seraj', 'QuranEnc.com'],
         ['معاني الكلمات بالعربية: كلمات القرآن لحسنين محمد مخلوف، والتبيان في تفسير غريب القرآن لابن الهائم', 'Arabic word definitions: Kalimat al-Quran by Hasanayn Makhluf, and at-Tibyan fi Tafsir Gharib al-Quran by Ibn al-Haim', 'https://quranpedia.net', 'Quranpedia.net'],
+        ['مواضع الصفحات والأجزاء والأحزاب: مصحف المدينة النبوية برواية ورش، مجمع الملك فهد لطباعة المصحف الشريف', 'Page, juz and hizb positions: Madinah Mushaf in the Warsh reading, King Fahd Glorious Quran Printing Complex', 'https://qurancomplex.gov.sa', 'qurancomplex.gov.sa'],
         ['صرف الكلمات وجذورها (رخصة GNU GPL)', 'Word grammar and roots (GNU GPL)', 'https://corpus.quran.com', 'Quranic Arabic Corpus'],
         ['الخط الأميري', 'Amiri typeface', 'https://github.com/aliftype/amiri', 'Alif Type']
     ];
@@ -769,6 +854,7 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         const menu = { search: ['البحث', 'Search'], bm: ['العلامات', 'Bookmarks'], typo: ['إعدادات العرض', 'Display settings'], legend: ['أحكام التجويد', 'Tajweed rules'], theme: ['الوضع الليلي', 'Dark mode'], fs: ['شاشة كاملة', 'Full screen'], eng: ['English', 'العربية'], translit: ['النطق اللاتيني', 'Transliteration'], store: ['الصوت المحفوظ', 'Saved audio'], about: ['عن التطبيق', 'About'], contact: ['اتصل بنا', 'Contact us'] };
         for (const k in menu) document.querySelector('#mm-' + k + ' span').textContent = say(...menu[k]);
         document.querySelector('#mm-eng i').textContent = document.getElementById('eng-btn').textContent = say('EN', 'ع');
+        drawScreens();
         const labels = {
             'ui-prev-surah': ['السورة السابقة', 'Previous surah'], 'ui-next-surah': ['السورة التالية', 'Next surah'], 'surah-select': ['اختر سورة', 'Choose a surah'],
             'ui-prev-page': ['الآيات السابقة', 'Previous ayat'], 'ui-next-page': ['الآيات التالية', 'Next ayat'], 'ui-stop-btn': ['إيقاف', 'Stop'],
@@ -1361,15 +1447,19 @@ function resetAllConditions() { if (confirm('Reset all conditions and letter set
         stat.innerText = say('جاري البحث...', 'Searching...'); let results = [];
         fullQuranCache.forEach((surahData, sIdx) => { surahData.verses.forEach((txt, vIdx) => { if (txt.includes(q)) { results.push({ s: sIdx + 1, v: vIdx + 1, name: surahData.name_en, txt: txt }); } }); });
         stat.innerText = say(`عدد النتائج: ${results.length}`, `Results: ${results.length}`);
-        if (results.length === 0) resDiv.innerHTML = ''; else { resDiv.innerHTML = results.map(r => `<div class="pop-item" onclick="jumpTo(${r.s}, ${r.v}); togglePanel('search-panel')"><div style="min-width:0"><strong>${say(`${r.s}. ${surahNameAr(r.s)}`, `${r.s}. ${r.name}`)} (${r.v})</strong><span class="snip">${r.txt.substring(0, 60)}...</span></div></div>`).join(''); }
+        if (results.length === 0) resDiv.innerHTML = ''; else { resDiv.innerHTML = results.map(r => `<div class="pop-item" onclick="jumpTo(${r.s}, ${r.v})"><div style="min-width:0"><strong>${say(`${r.s}. ${surahNameAr(r.s)}`, `${r.s}. ${r.name}`)} (${r.v})</strong><span class="snip">${r.txt.substring(0, 60)}...</span></div></div>`).join(''); }
     }
 
     function toggleBM(e, v) { e.stopPropagation(); const existingIdx = bookmarks.findIndex(b => b.s === state.surah && b.v === v); if(existingIdx >= 0) bookmarks.splice(existingIdx, 1); else bookmarks.push({s: state.surah, v: v, name: state.data.name_en}); localStorage.setItem('warsh_bookmarks', JSON.stringify(bookmarks)); render(); renderBMList(); }
-    function renderBMList() { const div = document.getElementById('bm-list'); if(bookmarks.length === 0) { div.innerHTML = say('لا توجد علامات مرجعية بعد.', 'No bookmarks yet.'); return; } div.innerHTML = bookmarks.map((b, i) => `<div class="pop-item" onclick="jumpTo(${b.s}, ${b.v})"><span>${b.s}. ${say(surahNameAr(b.s), b.name)} (${b.v})</span><span style="color:var(--danger)" onclick="removeBM(event, ${i})">✕</span></div>`).join(''); }
+    function renderBMList() {
+        const html = bookmarks.length === 0 ? `<p style="line-height:1.7">${say('لا توجد علامات مرجعية بعد. اضغط ☆ بجانب رقم أي آية لحفظها.', 'No bookmarks yet. Tap ☆ next to an ayah number to save it.')}</p>` : bookmarks.map((b, i) => `<div class="pop-item" style="align-items:center" onclick="jumpTo(${b.s}, ${b.v})"><span>${b.s}. ${say(surahNameAr(b.s), SURAH_EN[b.s - 1])} (${b.v})</span><button style="color:var(--danger);background:none;border:none;min-width:44px;min-height:44px" aria-label="${say('حذف', 'Delete')}" onclick="removeBM(event, ${i})">✕</button></div>`).join('');
+        document.getElementById('bm-list').innerHTML = html;
+        document.getElementById('marks-list').innerHTML = html;
+    }
     function removeBM(e, i) { e.stopPropagation(); bookmarks.splice(i, 1); localStorage.setItem('warsh_bookmarks', JSON.stringify(bookmarks)); renderBMList(); render(); }
-    async function jumpTo(s, v) { await changeSurah(s, true); if (state.chunkSize !== 'all') { const pageStart = Math.floor((v - 1) / state.chunkSize) * state.chunkSize + 1; state.offset = pageStart; } else { state.offset = v; } await render(); setTimeout(() => pick(v), 300); togglePanel('bm-panel'); }
+    function jumpTo(s, v) { return goTo(s, v); }
     function pick(n) { document.getElementById('v_start').value = n; hl(n); if (contSeek && !isDevMode()) contSeek(n); }
-    function hl(n) { document.querySelectorAll('.active').forEach(e=>e.classList.remove('active')); const el=document.getElementById('v'+n); if(el){el.classList.add('active'); el.scrollIntoView({behavior:'smooth', block:'center'});}}
+    function hl(n) { noteRead(state.surah, n); document.querySelectorAll('.active').forEach(e=>e.classList.remove('active')); const el=document.getElementById('v'+n); if(el){el.classList.add('active'); el.scrollIntoView({behavior:'smooth', block:'center'});}}
 
     function togglePlay() {
     if (!document.fullscreenElement) { try { document.documentElement.requestFullscreen(); document.body.classList.add('is-fullscreen'); } catch (err) { console.log(err); } }
@@ -1661,6 +1751,157 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
         btn.textContent = ctrl.classList.contains('collapsed') ? '▲' : '▼';
     }
     async function loadConfigFromServer() { try { const res = await fetch('tajweed-config.json?t=' + Date.now()); if (res.ok) { const config = await res.json(); setConfig(config); console.log('Loaded config from server'); injectDynamicCSS(); if (state.data) render(); updateOverrideCount(); } } catch(e) { console.log('No server config, using localStorage'); } }
+
+    // ===== SCREENS =====
+    // Positions follow the Madinah mushaf in the Warsh reading (King Fahd Complex, 604 pages), as [surah, entry in data/N.json].
+    // Al-Fatihah lists the basmala as entry 1 and Al-Baqarah has its first ayah in two entries, so those two run one ahead.
+    const PAGES = '1:1 2:1 2:6 2:17 2:25 2:30 2:38 2:49 2:58 2:62 2:70 2:77 2:84 2:89 2:94 2:102 2:106 2:113 2:120 2:127 2:135 2:142 2:146 2:154 2:164 2:170 2:177 2:182 2:187 2:191 2:197 2:202 2:210 2:215 2:219 2:224 2:230 2:233 2:237 2:245 2:248 2:252 2:257 2:260 2:265 2:270 2:275 2:282 2:283 3:1 3:10 3:16 3:23 3:30 3:38 3:46 3:52 3:61 3:70 3:77 3:83 3:91 3:101 3:109 3:116 3:122 3:133 3:141 3:149 3:154 3:158 3:166 3:174 3:181 3:187 3:195 4:1 4:7 4:12 4:15 4:20 4:24 4:27 4:34 4:38 4:45 4:51 4:59 4:65 4:74 4:79 4:86 4:91 4:94 4:101 4:105 4:113 4:121 4:127 4:134 4:140 4:147 4:154 4:162 4:170 4:175 5:4 5:7 5:11 5:15 5:20 5:26 5:34 5:39 5:44 5:48 5:53 5:60 5:67 5:73 5:80 5:86 5:93 5:98 5:106 5:111 5:116 6:1 6:10 6:20 6:29 6:37 6:46 6:54 6:61 6:69 6:75 6:83 6:92 6:96 6:103 6:112 6:120 6:126 6:132 6:139 6:144 6:148 6:153 6:159 7:1 7:11 7:22 7:29 7:36 7:43 7:51 7:57 7:67 7:73 7:81 7:87 7:95 7:104 7:120 7:130 7:138 7:144 7:150 7:156 7:160 7:164 7:171 7:179 7:188 7:196 8:1 8:9 8:17 8:26 8:34 8:41 8:47 8:54 8:63 8:71 9:1 9:7 9:14 9:21 9:27 9:32 9:37 9:41 9:48 9:55 9:62 9:69 9:74 9:81 9:88 9:95 9:101 9:108 9:113 9:119 9:124 10:1 10:7 10:15 10:21 10:26 10:34 10:43 10:54 10:62 10:71 10:79 10:89 10:98 10:107 11:6 11:13 11:20 11:29 11:38 11:46 11:54 11:62 11:71 11:81 11:89 11:98 11:109 11:118 12:5 12:15 12:23 12:31 12:38 12:44 12:53 12:64 12:70 12:79 12:87 12:96 12:104 13:1 13:7 13:15 13:21 13:30 13:36 13:44 14:8 14:14 14:22 14:27 14:36 14:45 15:1 15:16 15:32 15:52 15:71 15:91 16:7 16:15 16:27 16:35 16:43 16:55 16:65 16:73 16:80 16:88 16:94 16:103 16:111 16:119 17:1 17:8 17:18 17:28 17:39 17:50 17:59 17:67 17:76 17:87 17:97 17:105 18:5 18:16 18:21 18:28 18:35 18:45 18:53 18:61 18:74 18:83 18:94 19:1 19:11 19:25 19:38 19:52 19:65 19:78 19:97 20:12 20:37 20:51 20:64 20:76 20:87 20:97 20:111 20:124 21:1 21:11 21:25 21:36 21:45 21:58 21:72 21:81 21:90 21:101 22:1 22:6 22:16 22:22 22:29 22:37 22:45 22:54 22:63 22:71 23:1 23:18 23:28 23:43 23:61 23:76 23:91 23:106 24:1 24:11 24:21 24:28 24:32 24:37 24:43 24:52 24:57 24:60 25:3 25:12 25:21 25:33 25:44 25:56 25:68 26:1 26:19 26:39 26:61 26:84 26:112 26:137 26:160 26:184 26:207 27:1 27:14 27:23 27:37 27:47 27:58 27:66 27:79 27:91 28:5 28:13 28:21 28:29 28:36 28:44 28:51 28:60 28:71 28:78 28:85 29:6 29:14 29:23 29:31 29:39 29:46 29:53 29:64 30:5 30:15 30:24 30:32 30:41 30:50 31:1 31:11 31:19 31:28 32:1 32:12 32:21 33:1 33:7 33:16 33:23 33:31 33:36 33:44 33:51 33:55 33:63 34:1 34:8 34:15 34:23 34:32 34:40 34:49 35:4 35:12 35:19 35:31 35:39 35:46 36:12 36:27 36:40 36:54 36:70 37:1 37:25 37:52 37:77 37:103 37:127 37:154 38:1 38:16 38:26 38:42 38:61 38:83 39:7 39:12 39:21 39:31 39:38 39:45 39:54 39:65 39:72 40:7 40:16 40:26 40:34 40:41 40:50 40:59 40:67 40:77 41:1 41:11 41:20 41:29 41:38 41:46 42:1 42:9 42:14 42:21 42:30 42:42 42:49 43:10 43:22 43:33 43:47 43:61 43:74 44:1 44:18 44:38 45:1 45:13 45:22 45:32 46:5 46:14 46:20 46:28 47:1 47:13 47:21 47:31 48:1 48:10 48:16 48:24 48:29 49:5 49:12 50:1 50:16 50:36 51:7 51:31 51:52 52:13 52:30 53:1 53:27 53:44 54:7 54:28 54:50 55:17 55:41 55:69 56:19 56:54 56:80 57:4 57:12 57:18 57:24 58:1 58:7 58:12 58:21 59:4 59:10 59:17 60:1 60:6 60:12 61:6 62:1 62:9 63:5 64:1 64:10 65:1 65:6 66:1 66:8 67:1 67:14 67:28 68:17 68:43 69:8 69:36 70:11 70:41 71:11 72:1 72:14 73:1 73:18 74:19 74:47 75:19 76:6 76:26 77:20 78:1 78:31 79:17 80:1 80:41 82:1 83:5 83:34 84:25 86:1 87:11 88:23 89:25 90:19 92:10 94:3 96:13 98:6 100:6 103:1 106:1 109:1 112:1'.split(' ').map(p => p.split(':').map(Number));
+    // The 240 quarters of a hizb: 4 to a hizb, 8 to a juz. The third item is the first words, copied from the text
+    const QUARTERS = [[1,1,"بسم الِلهِ الرحمن الرحيم"],[2,26,"إِنَّ اَ۬للَّهَ لَا يَسْتَحْيِۦٓ أَنْ …"],[2,42,"وَلَا تَلْبِسُواْ اُ۬لْحَقَّ بِالْبَٰطِلِ وَتَكْتُمُواْ …"],[2,60,"وَإِذِ اِ۪سْتَسْق۪ىٰ مُوس۪ىٰ لِقَوْمِهِۦ فَقُلْنَا …"],[2,76,"وَإِذَا لَقُواْ اُ۬لذِينَ ءَامَنُواْ قَالُوٓاْ …"],[2,92,"وَلَقَدْ جَآءَكُم مُّوس۪ىٰ بِالْبَيِّنَٰتِ ثُمَّ …"],[2,106,"مَا نَنسَخْ مِنَ اٰيَةٍ اَوْ …"],[2,124,"وَإِذِ اِ۪بْتَل۪ىٰٓ إِبْرَٰهِـيمَ رَبُّهُۥ بِكَلِمَٰتٖ …"],[2,142,"سَيَقُولُ اُ۬لسُّفَهَآءُ مِنَ اَ۬لنَّاسِ مَا …"],[2,158,"إِنَّ اَ۬لصَّفَا وَالْمَرْوَةَ مِن شَعَٰٓئِرِ …"],[2,177,"لَّيْسَ اَ۬لْبِرُّ أَن تُوَلُّواْ وُجُوهَكُمْ …"],[2,189,"يَسْـَٔلُونَكَ عَنِ اِ۬لَاهِلَّةِۖ قُلْ هِيَ …"],[2,202,"وَاذْكُرُواْ اُ۬للَّهَ فِےٓ أَيَّامٖ مَّعْدُودَٰتٖۖ …"],[2,218,"يَسْـَٔلُونَكَ عَنِ اِ۬لْخَمْرِ وَالْمَيْسِرِۖ قُلْ …"],[2,232,"وَالْوَٰلِدَٰتُ يُرْضِعْنَ أَوْلَٰدَهُنَّ حَوْلَيْنِ كَامِلَيْنِۖ …"],[2,242,"أَلَمْ تَرَ إِلَى اَ۬لذِينَ خَرَجُواْ …"],[2,252,"تِلْكَ اَ۬لرُّسُلُۖ فَضَّلْنَا بَعْضَهُمْ عَلَىٰ …"],[2,263,"قَوْلٞ مَّعْرُوفٞ وَمَغْفِرَةٌ خَيْرٞ مِّن …"],[2,272,"لَّيْسَ عَلَيْكَ هُد۪يٰهُمْۖ وَلَٰكِنَّ اَ۬للَّهَ …"],[2,283,"وَإِن كُنتُمْ عَلَىٰ سَفَرٖ وَلَمْ …"],[3,15,"قُلَ اَوْ۟نَبِّئُكُم بِخَيْرٖ مِّن ذَٰلِكُمْۖ …"],[3,33,"إِنَّ اَ۬للَّهَ اَ۪صْطَف۪ىٰٓ ءَادَمَ وَنُوحاٗ …"],[3,51,"فَلَمَّآ أَحَسَّ عِيس۪ىٰ مِنْهُمُ اُ۬لْكُفْرَ …"],[3,74,"وَمِنَ اَهْلِ اِ۬لْكِتَٰبِ مَنِ اِن …"],[3,91,"لَن تَنَالُواْ اُ۬لْبِرَّ حَتَّىٰ تُنفِقُواْ …"],[3,113,"لَيْسُواْ سَوَآءٗۖ مِّنَ اَهْلِ اِ۬لْكِتَٰبِ …"],[3,133,"سَارِعُوٓاْ إِلَىٰ مَغْفِرَةٖ مِّن رَّبِّكُمْ …"],[3,153,"إِذْ تُصْعِدُونَ وَلَا تَلْوُۥنَ عَلَىٰٓ …"],[3,171,"يَسْتَبْشِرُونَ بِنِعْمَةٖ مِّنَ اَ۬للَّهِ وَفَضْلٖ …"],[3,186,"لَتُبْلَوُنَّ فِےٓ أَمْوَٰلِكُمْ وَأَنفُسِكُمْ وَلَتَسْمَعُنَّ …"],[4,6,"وَابْتَلُواْ اُ۬لْيَتَٰم۪ىٰ حَتَّىٰٓ إِذَا بَلَغُواْ …"],[4,13,"تِلْكَ حُدُودُ اُ۬للَّهِۖ وَمَنْ يُّطِعِ …"],[4,24,"وَالْمُحْصَنَٰتُ مِنَ اَ۬لنِّسَآءِ الَّا مَا …"],[4,36,"وَاعْبُدُواْ اُ۬للَّهَۖ وَلَا تُشْرِكُواْ بِهِۦ …"],[4,57,"اِنَّ اَ۬للَّهَ يَامُرُكُمُۥٓ أَن تُوَ۬دُّواْ …"],[4,73,"فَلْيُقَٰتِلْ فِے سَبِيلِ اِ۬للَّهِ اِ۬لذِينَ …"],[4,86,"اِ۬للَّهُ لَآ إِلَٰهَ إِلَّا هُوَۖ …"],[4,99,"وَمَنْ يُّهَاجِرْ فِے سَبِيلِ اِ۬للَّهِ …"],[4,113,"لَّا خَيْرَ فِے كَثِيرٖ مِّن …"],[4,129,"وَإِنْ يَّتَفَرَّقَا يُغْنِ اِ۬للَّهُ كُلّاٗ …"],[4,147,"لَّا يُحِبُّ اُ۬للَّهُ اُ۬لْجَهْرَ بِالسُّوٓءِ …"],[4,165,"لَّٰكِنِ اِ۬للَّهُ يَشْهَدُ بِمَآ أَنزَلَ …"],[5,4,"حُرِّمَتْ عَلَيْكُمُ اُ۬لْمَيْتَةُ وَالدَّمُ وَلَحْمُ …"],[5,13,"وَلَقَدَ اَخَذَ اَ۬للَّهُ مِيثَٰقَ بَنِےٓ …"],[5,25,"قَالَ رَجُلَٰنِ مِنَ اَ۬لذِينَ يَخَافُونَ …"],[5,43,"يَٰٓأَيُّهَا اَ۬لرَّسُولُ لَا يُحْزِنكَ اَ۬لذِينَ …"],[5,51,"وَأَنُ اُ۟حْكُم بَيْنَهُم بِمَآ أَنزَلَ …"],[5,69,"يَٰٓأَيُّهَا اَ۬لرَّسُولُ بَلِّغْ مَآ أُنزِلَ …"],[5,84,"لَتَجِدَنَّ أَشَدَّ اَ۬لنَّاسِ عَدَٰوَةٗ لِّلذِينَ …"],[5,99,"جَعَلَ اَ۬للَّهُ اُ۬لْكَعْبَةَ اَ۬لْبَيْتَ اَ۬لْحَرَامَ …"],[5,113,"وَإِذَ اَوْحَيْتُ إِلَى اَ۬لْحَوَارِيِّۧنَ أَنَ …"],[6,14,"وَلَهُۥ مَا سَكَنَ فِے اِ۬ليْلِ …"],[6,37,"إِنَّمَا يَسْتَجِيبُ اُ۬لذِينَ يَسْمَعُونَۖ وَالْمَوْت۪ىٰ …"],[6,60,"وَعِندَهُۥ مَفَاتِحُ اُ۬لْغَيْبِ لَا يَعْلَمُهَآ …"],[6,81,"وَحَآجَّهُۥ قَوْمُهُۥۖ قَالَ أَتُحَٰٓجُّونِے فِے …"],[6,96,"إِنَّ اَ۬للَّهَ فَٰلِقُ اُ۬لْحَبِّ وَالنَّو۪ىٰۖ …"],[6,112,"وَلَوَ اَنَّنَا نَزَّلْنَآ إِلَيْهِمُ اُ۬لْمَلَٰٓئِكَةَ …"],[6,128,"لَهُمْ دَارُ اُ۬لسَّلَٰمِ عِندَ رَبِّهِمْۖ …"],[6,141,"قَدْ خَسِرَ اَ۬لذِينَ قَتَلُوٓاْ أَوْلَٰدَهُمْ …"],[6,152,"قُلْ تَعَالَوَاْ اَتْلُ مَا حَرَّمَ …"],[7,4,"فَمَا كَانَ دَعْو۪يٰهُمُۥٓ إِذْ جَآءَهُم …"],[7,30,"قُلْ مَنْ حَرَّمَ زِينَةَ اَ۬للَّهِ …"],[7,46,"وَإِذَا صُرِفَتَ اَبْصَٰرُهُمْ تِلْقَآءَ اصْحَٰبِ …"],[7,68,"اَوَعَجِبْتُمُۥٓ أَن جَآءَكُمْ ذِكْرٞ مِّن …"],[7,87,"قَالَ اَ۬لْمَلَأُ اُ۬لذِينَ اَ۪سْتَكْبَرُواْ مِن …"],[7,116,"وَأَوْحَيْنَآ إِلَىٰ مُوس۪ىٰٓ أَنَ اَلْقِ …"],[7,142,"وَوَٰعَدْنَا مُوس۪ىٰ ثَلَٰثِينَ لَيْلَةٗ وَأَتْمَمْنَٰهَا …"],[7,156,"وَاكْتُبْ لَنَا فِے هَٰذِهِ اِ۬لدُّنْي۪ا …"],[7,171,"وَإِذْ نَتَقْنَا اَ۬لْجَبَلَ فَوْقَهُمْ كَأَنَّهُۥ …"],[7,188,"قُل لَّآ أَمْلِكُ لِنَفْسِے نَفْعاٗ …"],[8,5,"كَمَآ أَخْرَجَكَ رَبُّكَ مِنۢ بَيْتِكَ …"],[8,22,"إِنَّ شَرَّ اَ۬لدَّوَآبِّ عِندَ اَ۬للَّهِ …"],[8,41,"وَاعْلَمُوٓاْ أَنَّمَا غَنِمْتُم مِّن شَےْءٖ …"],[8,61,"وَأَعِدُّواْ لَهُم مَّا اَ۪سْتَطَعْتُم مِّن …"],[9,5,"فَإِذَا اَ۪نسَلَخَ اَ۬لَاشْهُرُ اُ۬لْحُرُمُ فَاقْتُلُواْ …"],[9,19,"أَجَعَلْتُمْ سِقَايَةَ اَ۬لْحَآجِّ وَعِمَارَةَ اَ۬لْمَسْجِدِ …"],[9,34,"يَٰٓأَيُّهَا اَ۬لذِينَ ءَامَنُوٓاْ إِنَّ كَثِيراٗ …"],[9,46,"وَلَوَ اَرَادُواْ اُ۬لْخُرُوجَ لَأَعَدُّواْ لَهُۥ …"],[9,61,"وَمِنْهُمُ اُ۬لذِينَ يُوذُونَ اَ۬لنَّبِےٓءَ وَيَقُولُونَ …"],[9,76,"وَمِنْهُم مَّنْ عَٰهَدَ اَ۬للَّهَ لَئِنَ …"],[9,94,"إِنَّمَا اَ۬لسَّبِيلُ عَلَى اَ۬لذِينَ يَسْتَٰذِنُونَكَ …"],[9,112,"اِنَّ اَ۬للَّهَ اَ۪شْتَر۪ىٰ مِنَ اَ۬لْمُومِنِينَ …"],[9,124,"يَٰٓأَيُّهَا اَ۬لذِينَ ءَامَنُواْ قَٰتِلُواْ اُ۬لذِينَ …"],[10,11,"وَلَوْ يُعَجِّلُ اُ۬للَّهُ لِلنَّاسِ اِ۬لشَّرَّ …"],[10,26,"لِّلذِينَ أَحْسَنُواْ اُ۬لْحُسْن۪ىٰ وَزِيَادَةٞۖ وَلَا …"],[10,49,"قُل لَّآ أَمْلِكُ لِنَفْسِے ضَرّاٗ …"],[10,71,"وَاتْلُ عَلَيْهِمْ نَبَأَ نُوحٍ اِذْ …"],[10,93,"وَلَقَدْ بَوَّأْنَا بَنِےٓ إِسْرَآءِيلَ مُبَوَّأَ …"],[11,6,"وَمَا مِن دَآبَّةٖ فِے اِ۬لَارْضِ …"],[11,24,"مَثَلُ اُ۬لْفَرِيقَيْنِ كَالَاعْم۪ىٰ وَالَاصَمِّ وَالْبَصِيرِ …"],[11,41,"وَقَالَ اَ۪رْكَبُواْ فِيهَا بِسْمِ اِ۬للَّهِ …"],[11,61,"قَالُواْ يَٰصَٰلِحُ قَدْ كُنتَ فِينَا …"],[11,83,"وَإِلَىٰ مَدْيَنَ أَخَاهُمْ شُعَيْباٗۖ قَالَ …"],[11,105,"يَوْمَ يَاتِۦ لَا تَكَلَّمُ نَفْسٌ …"],[12,10,"قَالَ قَآئِلٞ مِّنْهُمْ لَا تَقْتُلُواْ …"],[12,33,"قَالَ رَبِّ اِ۬لسِّجْنُ أَحَبُّ إِلَيَّ …"],[12,53,"وَمَآ أُبَرِّۓُ نَفْسِيَۖ إِنَّ اَ۬لنَّفْسَ …"],[12,77,"قَالُوٓاْ إِنْ يَّسْرِقْ فَقَدْ سَرَقَ …"],[12,101,"رَبِّ قَدَ اٰتَيْتَنِے مِنَ اَ۬لْمُلْكِ …"],[13,5,"وَإِن تَعْجَبْ فَعَجَبٞ قَوْلُهُمُۥٓ أَ۟ذَا …"],[13,21,"أَفَمَنْ يَّعْلَمُ أَنَّمَآ أُنزِلَ إِلَيْكَ …"],[13,36,"مَّثَلُ اُ۬لْجَنَّةِ اِ۬لتِے وُعِدَ اَ۬لْمُتَّقُونَ …"],[14,13,"قَالَتْ رُسُلُهُمُۥٓ أَفِے اِ۬للَّهِ شَكّٞ …"],[14,30,"اَ۬لَمْ تَرَ إِلَى اَ۬لذِينَ بَدَّلُواْ …"],[15,1,"أَلَٓر۪ۖ تِلْكَ ءَايَٰتُ اُ۬لْكِتَٰبِ وَقُرْءَانٖ …"],[15,49,"نَبِّۓْ عِبَادِيَ أَنِّيَ أَنَا اَ۬لْغَفُورُ …"],[16,1,"أَت۪ىٰٓ أَمْرُ اُ۬للَّهِ فَلَا تَسْتَعْجِلُوهُۖ …"],[16,30,"وَقِيلَ لِلذِينَ اَ۪تَّقَوْاْ مَاذَآ أَنزَلَ …"],[16,51,"وَقَالَ اَ۬للَّهُ لَا تَتَّخِذُوٓاْ إِلَٰهَيْنِ …"],[16,71,"وَاللَّهُ فَضَّلَ بَعْضَكُمْ عَلَىٰ بَعْضٖ …"],[16,90,"إِنَّ اَ۬للَّهَ يَامُرُ بِالْعَدْلِ وَالِاحْسَٰنِ …"],[16,111,"يَوْمَ تَاتِے كُلُّ نَفْسٖ تُجَٰدِلُ …"],[17,1,"سُبْحَٰنَ اَ۬لذِےٓ أَسْر۪ىٰ بِعَبْدِهِۦ لَيْلاٗ …"],[17,23,"وَقَض۪ىٰ رَبُّكَ أَلَّا تَعْبُدُوٓاْ إِلَّآ …"],[17,50,"قُلْ كُونُواْ حِجَارَةً اَوْ حَدِيداً"],[17,70,"وَلَقَدْ كَرَّمْنَا بَنِےٓ ءَادَمَ وَحَمَلْنَٰهُمْ …"],[17,99,"اَوَلَمْ يَرَوَاْ اَنَّ اَ۬للَّهَ اَ۬لذِے …"],[18,17,"وَتَرَى اَ۬لشَّمْسَ إِذَا طَلَعَت تَّزَّٰوَرُ …"],[18,30,"اِنَّ اَ۬لذِينَ ءَامَنُواْ وَعَمِلُواْ اُ۬لصَّٰلِحَٰتِ …"],[18,49,"وَإِذْ قُلْنَا لِلْمَلَٰٓئِكَةِ اِ۟سْجُدُواْ لِأٓدَمَ …"],[18,74,"قَالَ أَلَمَ اَقُل لَّكَ إِنَّكَ …"],[18,98,"اَفَحَسِبَ اَ۬لذِينَ كَفَرُوٓاْ أَنْ يَّتَّخِذُواْ …"],[19,21,"فَحَمَلَتْهُ فَانتَبَذَتْ بِهِۦ مَكَاناٗ قَصِيّاٗۖ"],[19,59,"فَخَلَفَ مِنۢ بَعْدِهِمْ خَلْفٌ اَضَاعُواْ …"],[20,1,"طَه۪ۖ مَآ أَنزَلْنَا عَلَيْكَ اَ۬لْقُرْءَانَ …"],[20,54,"مِنْهَا خَلَقْنَٰكُمْ وَفِيهَا نُعِيدُكُمْ وَمِنْهَا …"],[20,81,"وَمَآ أَعْجَلَكَ عَن قَوْمِكَ يَٰمُوس۪ىٰۖ"],[20,108,"وَعَنَتِ اِ۬لْوُجُوهُ لِلْحَيِّ اِ۬لْقَيُّومِۖ وَقَدْ …"],[21,1,"اَ۪قْتَرَبَ لِلنَّاسِ حِسَابُهُمْ وَهُمْ فِے …"],[21,30,"أَوَلَمْ يَرَ اَ۬لذِينَ كَفَرُوٓاْ أَنَّ …"],[21,51,"وَلَقَدَ اٰتَيْنَآ إِبْرَٰهِيمَ رُشْدَهُۥ مِن …"],[21,86,"وَذَا اَ۬لنُّونِ إِذ ذَّهَبَ مُغَٰضِباٗ …"],[22,1,"يَٰٓأَيُّهَا اَ۬لنَّاسُ اُ۪تَّقُواْ رَبَّكُمُۥٓۖ إِنَّ …"],[22,19,"هَٰذَٰنِ خَصْمَٰنِ اِ۪خْتَصَمُواْ فِے رَبِّهِمْۖ …"],[22,36,"إِنَّ اَ۬للَّهَ يُدَٰفِعُ عَنِ اِ۬لذِينَ …"],[22,58,"ذَٰلِكَۖ وَمَنْ عَاقَبَ بِمِثْلِ مَا …"],[23,1,"قَدَ اَفْلَحَ اَ۬لْمُومِنُونَۖ"],[23,39,"قَالَ رَبِّ اِ۟نصُرْنِے بِمَا كَذَّبُونِۖ"],[23,76,"وَلَوْ رَحِمْنَٰهُمْ وَكَشَفْنَا مَا بِهِم …"],[23,116,"أَفَحَسِبْتُمُۥٓ أَنَّمَا خَلَقْنَٰكُمْ عَبَثاٗ وَأَنَّكُمُۥٓ …"],[24,21,"يَٰٓأَيُّهَا اَ۬لذِينَ ءَامَنُواْ لَا تَتَّبِعُواْ …"],[24,35,"اَ۬للَّهُ نُورُ اُ۬لسَّمَٰوَٰتِ وَالَارْضِۖ مَثَلُ …"],[24,51,"وَأَقْسَمُواْ بِاللَّهِ جَهْدَ أَيْمَٰنِهِمْ لَئِنَ …"],[24,61,"لَّا تَجْعَلُواْ دُعَآءَ اَ۬لرَّسُولِ بَيْنَكُمْ …"],[25,21,"وَقَالَ اَ۬لذِينَ لَا يَرْجُونَ لِقَآءَنَا …"],[25,45,"اَلَمْ تَرَ إِلَىٰ رَبِّكَ كَيْفَ …"],[26,1,"طَسِٓمِّٓۖ تِلْكَ ءَايَٰتُ اُ۬لْكِتَٰبِ اِ۬لْمُبِينِۖ"],[26,50,"قَالُواْ لَا ضَيْرَۖ إِنَّآ إِلَىٰ …"],[26,111,"قَالُوٓاْ أَنُومِنُ لَكَ وَاتَّبَعَكَ اَ۬لَارْذَلُونَۖ"],[26,181,"أَوْفُواْ اُ۬لْكَيْلَۖ وَلَا تَكُونُواْ مِنَ …"],[27,6,"وَإِنَّكَ لَتُلَقَّى اَ۬لْقُرْءَانَ مِن لَّدُنْ …"],[27,27,"قَالَ سَنَنظُرُ أَصَدَقْتَ أَمْ كُنتَ …"],[27,58,"فَمَا كَانَ جَوَابَ قَوْمِهِۦٓ إِلَّآ …"],[27,84,"وَإِذَا وَقَعَ اَ۬لْقَوْلُ عَلَيْهِمُۥٓ أَخْرَجْنَا …"],[28,11,"وَحَرَّمْنَا عَلَيْهِ اِ۬لْمَرَاضِعَ مِن قَبْلُ …"],[28,29,"فَلَمَّا قَض۪ىٰ مُوسَى اَ۬لَاجَلَ وَسَارَ …"],[28,51,"وَلَقَدْ وَصَّلْنَا لَهُمُ اُ۬لْقَوْلَ لَعَلَّهُمْ …"],[28,76,"إِنَّ قَارُونَ كَانَ مِن قَوْمِ …"],[29,7,"وَوَصَّيْنَا اَ۬لِانسَٰنَ بِوَٰلِدَيْهِ حُسْناٗۖ وَإِن …"],[29,25,"فَـَٔامَنَ لَهُۥ لُوطٞۖ وَقَالَ إِنِّے …"],[29,46,"وَلَا تُجَٰدِلُوٓاْ أَهْلَ اَ۬لْكِتَٰبِ إِلَّا …"],[30,8,"أَوَلَمْ يَسِيرُواْ فِے اِ۬لَارْضِ فَيَنظُرُواْ …"],[30,29,"فَأَقِمْ وَجْهَكَ لِلدِّينِ حَنِيفاٗ فِطْرَتَ …"],[30,53,"اَ۬للَّهُ اُ۬لذِے خَلَقَكُم مِّن ضُعْفٖ …"],[31,21,"وَمَنْ يُّسْلِمْ وَجْهَهُۥٓ إِلَى اَ۬للَّهِ …"],[32,11,"قُلْ يَتَوَفّ۪يٰكُم مَّلَكُ اُ۬لْمَوْتِ اِ۬لذِے …"],[33,1,"يَٰٓأَيُّهَا‏ اَ۬لنَّبِےٓءُ اُ۪تَّقِ اِ۬للَّهَۖ وَلَا …"],[33,18,"قَدْ يَعْلَمُ اُ۬للَّهُ اُ۬لْمُعَوِّقِينَ مِنكُمْ …"],[33,31,"وَمَنْ يَّقْنُتْ مِنكُنَّ لِلهِ وَرَسُولِهِۦ …"],[33,49,"يَٰٓأَيُّهَا اَ۬لذِينَ ءَامَنُوٓاْ إِذَا نَكَحْتُمُ …"],[33,60,"لَّئِن لَّمْ يَنتَهِ اِ۬لْمُنَٰفِقُونَ وَالذِينَ …"],[34,10,"وَلَقَدَ اٰتَيْنَا دَاوُۥدَ مِنَّا فَضْلاٗ …"],[34,24,"قُلْ مَنْ يَّرْزُقُكُم مِّنَ اَ۬لسَّمَٰوَٰتِ …"],[34,46,"قُلِ اِنَّمَآ أَعِظُكُم بِوَٰحِدَةٍۖ اَن …"],[35,15,"يَٰٓأَيُّهَا اَ۬لنَّاسُ أَنتُمُ اُ۬لْفُقَرَآءُ اِ۪لَى …"],[35,41,"اِنَّ اَ۬للَّهَ يُمْسِكُ اُ۬لسَّمَٰوَٰتِ وَالَارْضَ …"],[36,27,"وَمَآ أَنزَلْنَا عَلَىٰ قَوْمِهِۦ مِنۢ …"],[36,59,"أَلَمَ اَعْهَدِ اِلَيْكُمْ يَٰبَنِےٓ ءَادَمَ …"],[37,22,"اَ۟حْشُرُواْ اُ۬لذِينَ ظَلَمُواْ وَأَزْوَٰجَهُمْ وَمَا …"],[37,83,"وَإِنَّ مِن شِيعَتِهِۦ لَإِبْرَٰهِيمَ"],[37,145,"فَنَبَذْنَٰهُ بِالْعَرَآءِ وَهُوَ سَقِيمٞۖ"],[38,20,"وَهَلَ اَت۪يٰكَ نَبَؤُاْ اُ۬لْخَصْمِ إِذْ …"],[38,51,"وَعِندَهُمْ قَٰصِرَٰتُ اُ۬لطَّرْفِ أَتْرَابٌۖ"],[39,9,"وَإِذَا مَسَّ اَ۬لِانسَٰنَ ضُرّٞ دَعَا …"],[39,31,"فَمَنَ اَظْلَمُ مِمَّن كَذَبَ عَلَى …"],[39,51,"وَأَنِيبُوٓاْ إِلَىٰ رَبِّكُمْ وَأَسْلِمُواْ لَهُۥ …"],[40,1,"ح۪مِٓۖ تَنزِيلُ اُ۬لْكِتَٰبِ مِنَ اَ۬للَّهِ …"],[40,21,"أَوَلَمْ يَسِيرُواْ فِے اِ۬لَارْضِ فَيَنظُرُواْ …"],[40,41,"وَيَٰقَوْمِ مَا لِيَ أَدْعُوكُمُۥٓ إِلَى …"],[40,66,"قُلِ اِنِّے نُهِيتُ أَنَ اَعْبُدَ …"],[41,8,"قُلَ اَئِنَّكُمْ لَتَكْفُرُونَ بِالذِے خَلَقَ …"],[41,24,"وَقَيَّضْنَا لَهُمْ قُرَنَآءَ فَزَيَّنُواْ لَهُم …"],[41,46,"إِلَيْهِ يُرَدُّ عِلْمُ اُ۬لسَّاعَةِۖ وَمَا …"],[42,11,"شَرَعَ لَكُم مِّنَ اَ۬لدِّينِ مَا …"],[42,25,"وَلَوْ بَسَطَ اَ۬للَّهُ اُ۬لرِّزْقَ لِعِبَادِهِۦ …"],[42,48,"وَمَا كَانَ لِبَشَرٍ اَنْ يُّكَلِّمَهُ …"],[43,23,"قُلَ اَوَلَوْ جِئْتُكُم بِأَهْد۪ىٰ مِمَّا …"],[43,63,"وَلَمَّا جَآءَ عِيس۪ىٰ بِالْبَيِّنَٰتِ قَالَ …"],[44,24,"كَمْ تَرَكُواْ مِن جَنَّٰتٖ وَعُيُونٖ"],[45,13,"قُل لِّلذِينَ ءَامَنُواْ يَغْفِرُواْ لِلذِينَ …"],[46,1,"ح۪مِٓۖ تَنزِيلُ اُ۬لْكِتَٰبِ مِنَ اَ۬للَّهِ …"],[46,20,"وَاذْكُرَ اَخَا عَادٍ اِذَ اَنذَرَ …"],[47,11,"أَفَلَمْ يَسِيرُواْ فِے اِ۬لَارْضِ فَيَنظُرُواْ …"],[47,34,"يَٰٓأَيُّهَا اَ۬لذِينَ ءَامَنُوٓاْ أَطِيعُواْ اُ۬للَّهَ …"],[48,18,"لَّقَدْ رَضِيَ اَ۬للَّهُ عَنِ اِ۬لْمُومِنِينَ …"],[49,1,"يَٰٓأَيُّهَا اَ۬لذِينَ ءَامَنُواْ لَا تُقَدِّمُواْ …"],[49,14,"قَالَتِ اِ۬لَاعْرَابُ ءَامَنَّا قُل لَّمْ …"],[50,27,"قَالَ قَرِينُهُۥ رَبَّنَا مَآ أَطْغَيْتُهُۥ …"],[51,31,"قَالَ فَمَا خَطْبُكُمُۥٓ أَيُّهَا اَ۬لْمُرْسَلُونَۖ"],[52,22,"وَيَطُوفُ عَلَيْهِمْ غِلْمَانٞ لَّهُمْ كَأَنَّهُمْ …"],[53,26,"وَكَم مِّن مَّلَكٖ فِے اِ۬لسَّمَٰوَٰتِ …"],[54,10,"فَدَعَا رَبَّهُۥٓ أَنِّے مَغْلُوبٞ فَانتَصِرْۖ"],[55,1,"اِ۬لرَّحْمَٰنُ عَلَّمَ اَ۬لْقُرْءَانَۖ"],[56,1,"إِذَا وَقَعَتِ اِ۬لْوَاقِعَةُ"],[56,78,"فَلَآ أُقْسِمُ بِمَوَٰقِعِ اِ۬لنُّجُومِ"],[57,15,"أَلَمْ يَانِ لِلذِينَ ءَامَنُوٓاْ أَن …"],[58,1,"قَدْ سَمِعَ اَ۬للَّهُ قَوْلَ اَ۬لتِے …"],[58,14,"أَلَمْ تَرَ إِلَى اَ۬لذِينَ تَوَلَّوْاْ …"],[59,11,"اَلَمْ تَرَ إِلَى اَ۬لذِينَ نَافَقُواْ …"],[60,7,"عَسَى اَ۬للَّهُ أَنْ يَّجْعَلَ بَيْنَكُمْ …"],[62,1,"يُسَبِّحُ لِلهِ مَا فِے اِ۬لسَّمَٰوَٰتِ …"],[63,9,"يَٰٓأَيُّهَا اَ۬لذِينَ ءَامَنُواْ لَا تُلْهِكُمُۥٓ …"],[65,1,"يَٰٓأَيُّهَا‏ اَ۬لنَّبِےٓءُ اِ۪ذَا طَلَّقْتُمُ اُ۬لنِّسَآءَ …"],[66,1,"يَٰٓأَيُّهَا‏ اَ۬لنَّبِےٓءُ لِمَ تُحَرِّمُ مَآ …"],[67,1,"تَبَٰرَكَ اَ۬لذِے بِيَدِهِ اِ۬لْمُلْكُ وَهُوَ …"],[68,19,"فَطَافَ عَلَيْهَا طَآئِفٞ مِّن رَّبِّكَ …"],[69,18,"فَأَمَّا مَنُ ا۟وتِيَ كِتَٰبَهُۥ بِيَمِينِهِۦ …"],[70,40,"فَلَآ أُقْسِمُ بِرَبِّ اِ۬لْمَشَٰرِقِ وَالْمَغَٰرِبِ …"],[72,1,"قُلُ ا۟وحِيَ إِلَيَّ أَنَّهُ اُ۪سْتَمَعَ …"],[73,18,"اِنَّ رَبَّكَ يَعْلَمُ أَنَّكَ تَقُومُ …"],[75,1,"لَآ أُقْسِمُ بِيَوْمِ اِ۬لْقِيَٰمَةِ"],[76,19,"وَيَطُوفُ عَلَيْهِمْ وِلْدَٰنٞ مُّخَلَّدُونَ إِذَا …"],[78,1,"عَمَّۖ يَتَسَآءَلُونَ"],[79,41,"يَسْـَٔلُونَكَ عَنِ اِ۬لسَّاعَةِ أَيَّانَ مُرْسَيٰهَاۖ"],[82,1,"إِذَا اَ۬لسَّمَآءُ اُ۪نفَطَرَتْ"],[84,16,"فَلَآ أُقْسِمُ بِالشَّفَقِ"],[87,1,"سَبِّحِ اِ۪سْمَ رَبِّكَ اَ۬لَاعْلَي"],[90,1,"لَآ أُقْسِمُ بِهَٰذَا اَ۬لْبَلَدِ"],[94,1,"اَلَمْ نَشْرَحْ لَكَ صَدْرَكَ"],[100,9,"اَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا …"]];
+    // Makkan (m) or Madinan (d), meaning of the name, first page
+    const SURAH_INFO = [["m","The Opener",1],["d","The Cow",2],["d","Family of Imran",50],["d","The Women",77],["d","The Table Spread",106],["m","The Cattle",128],["m","The Heights",151],["d","The Spoils of War",177],["d","The Repentance",187],["m","Jonah",208],["m","Hud",221],["m","Joseph",235],["d","The Thunder",249],["m","Abraham",255],["m","The Rocky Tract",262],["m","The Bee",267],["m","The Night Journey",282],["m","The Cave",293],["m","Mary",305],["m","Ta-Ha",312],["m","The Prophets",322],["d","The Pilgrimage",332],["m","The Believers",342],["d","The Light",350],["m","The Criterion",359],["m","The Poets",367],["m","The Ant",377],["m","The Stories",385],["m","The Spider",396],["m","The Romans",404],["m","Luqman",411],["m","The Prostration",415],["d","The Combined Forces",418],["m","Sheba",428],["m","Originator",434],["m","Ya Sin",440],["m","Those who set the Ranks",446],["m","The Letter \"Saad\"",453],["m","The Troops",458],["m","The Forgiver",467],["m","Explained in Detail",477],["m","The Consultation",483],["m","The Ornaments of Gold",489],["m","The Smoke",496],["m","The Crouching",499],["m","The Wind-Curved Sandhills",502],["d","Muhammad",507],["d","The Victory",511],["d","The Rooms",515],["m","The Letter \"Qaf\"",518],["m","The Winnowing Winds",520],["m","The Mount",523],["m","The Star",526],["m","The Moon",528],["d","The Beneficent",531],["m","The Inevitable",534],["d","The Iron",537],["d","The Pleading Woman",542],["d","The Exile",545],["d","She that is to be examined",549],["d","The Ranks",551],["d","The Congregation, Friday",553],["d","The Hypocrites",554],["d","The Mutual Disillusion",556],["d","The Divorce",558],["d","The Prohibition",560],["m","The Sovereignty",562],["m","The Pen",564],["m","The Reality",566],["m","The Ascending Stairways",568],["m","Noah",570],["m","The Jinn",572],["m","The Enshrouded One",574],["m","The Cloaked One",575],["m","The Resurrection",577],["d","The Man",578],["m","The Emissaries",580],["m","The Tidings",582],["m","Those who drag forth",583],["m","He Frowned",585],["m","The Overthrowing",586],["m","The Cleaving",587],["m","The Defrauding",587],["m","The Sundering",589],["m","The Mansions of the Stars",590],["m","The Nightcommer",591],["m","The Most High",591],["m","The Overwhelming",592],["m","The Dawn",593],["m","The City",594],["m","The Sun",595],["m","The Night",595],["m","The Morning Hours",596],["m","The Relief",596],["m","The Fig",597],["m","The Clot",597],["m","The Power",598],["d","The Clear Proof",598],["d","The Earthquake",599],["m","The Courser",599],["m","The Calamity",600],["m","The Rivalry in world increase",600],["m","The Declining Day",601],["m","The Traducer",601],["m","The Elephant",601],["m","Quraysh",602],["m","The Small kindnesses",602],["m","The Abundance",602],["m","The Disbelievers",603],["d","The Divine Support",603],["m","The Palm Fiber",603],["m","The Sincerity",604],["m","The Daybreak",604],["m","Mankind",604]];
+    // Ayah of the day: [surah, entry, Saheeh International]
+    const DAY_AYAT = [[2,153,"O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient"],[3,200,"O you who have believed, persevere and endure and remain stationed and fear Allah that you may be successful"],[13,29,"Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured"],[14,9,"And [remember] when your Lord proclaimed, 'If you are grateful, I will surely increase you [in favor]; but if you deny, indeed, My punishment is severe"],[15,9,"Indeed, it is We who sent down the Qur'an and indeed, We will be its guardian"],[29,69,"And those who strive for Us - We will surely guide them to Our ways. And indeed, Allah is with the doers of good"],[33,41,"O you who have believed, remember Allah with much remembrance"],[40,60,"And your Lord says, \"Call upon Me; I will respond to you.\" Indeed, those who disdain My worship will enter Hell [rendered] contemptible"],[50,16,"And We have already created man and know what his soul whispers to him, and We are closer to him than [his] jugular vein"],[51,56,"And I did not create the jinn and mankind except to worship Me"],[59,22,"He is Allah, other than whom there is no deity, Knower of the unseen and the witnessed. He is the Entirely Merciful, the Especially Merciful"],[67,1,"Blessed is He in whose hand is dominion, and He is over all things competent"],[73,7,"And remember the name of your Lord and devote yourself to Him with [complete] devotion"],[87,14,"He has certainly succeeded who purifies himself"],[93,5,"And your Lord is going to give you, and you will be satisfied"],[94,5,"For indeed, with hardship [will be] ease"],[99,8,"So whoever does an atom's weight of good will see it"],[112,1,"Say, \"He is Allah, [who is] One"]];
+    const QUICK = [67, 32, 18, 36, 56];
+    const $id = id => document.getElementById(id);
+    const surahName = s => say(surahNameAr(s), SURAH_EN[s - 1]);
+    const ayahRef = (s, v) => `${surahName(s)} ${v}`;
+    const atOrBefore = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]);
+    let view = 'home', ixTab = 'surah', recent = readSaved('warsh_recent');
+    recent = (Array.isArray(recent) ? recent : []).filter(x => x && x.s >= 1 && x.s <= 114 && x.v >= 1).slice(0, 6);
+    if (!recent.length && localStorage.getItem('warsh_state')) { const old = readSaved('warsh_state'); if (old && old.surah >= 1 && old.surah <= 114) recent = [{ s: old.surah, v: old.offset >= 1 ? old.offset : 1 }]; }
+
+    function setView(name, fromHistory) {
+        const changed = view !== name;
+        if (changed && view === 'read') { closeWord(); saveScroll(); }
+        view = name;
+        document.body.dataset.view = name;
+        if ($id('mobile-menu').classList.contains('show')) toggleMobileMenu();
+        closeAllPanels();
+        drawScreens();
+        if (changed) { if (!fromHistory) history.pushState({ view: name }, ''); window.scrollTo(0, 0); if (name === 'index') { const on = $id('ix-list').querySelector('[aria-current]'); if (on && ixTab !== 'surah') on.scrollIntoView({ block: 'center' }); } if (name === 'read' && readPos) window.scrollTo(0, readPos); }
+    }
+    // The phone's back button: closes an open panel, otherwise goes back one screen
+    let readPos = 0;
+    function saveScroll() { readPos = window.scrollY; }
+    history.replaceState({ view: 'home' }, '');
+    window.addEventListener('popstate', e => {
+        if (document.querySelector('.popover.show')) { closeAllPanels(); history.pushState({ view }, ''); return; }
+        setView((e.state && e.state.view) || 'home', true);
+    });
+
+    let going = 0;
+    async function goTo(s, v = 1, start = false) {
+        const run = ++going;
+        if (playing && s !== state.surah) stop();
+        readPos = 0;
+        setView('read');
+        if (state.surah !== s || !state.data) await changeSurah(s, true);
+        if (run !== going || !state.data || state.surah !== s) return;
+        state.offset = state.chunkSize === 'all' ? 1 : Math.floor((v - 1) / state.chunkSize) * state.chunkSize + 1;
+        render(); saveState(); noteRead(s, v);
+        if (v > 1) { $id('v_start').value = v; setTimeout(() => { if (run === going && state.surah === s) pick(v); }, 300); }
+        else if (contSeek) contSeek(1);
+        if (start && !playing) togglePlay();
+    }
+    function continueReading(start) { const r = recent[0] || { s: 1, v: 1 }; if (start && playing) { pauseResume(); return; } goTo(r.s, r.v, start); }
+    function goPage(p) { p = Math.min(604, Math.max(1, parseInt(p) || 1)); goTo(...PAGES[p - 1]); }
+
+    // Remembers the last ayah read in each of the latest surahs
+    function noteRead(s, v) {
+        if (view !== 'read' && !playing) return;
+        recent = [{ s, v }, ...recent.filter(r => r.s !== s)].slice(0, 6);
+        try { localStorage.setItem('warsh_recent', JSON.stringify(recent)); } catch (e) {}
+    }
+    let scrollTimer = 0;
+    window.addEventListener('scroll', () => {
+        if (view !== 'read' || playing) return;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+            if (view !== 'read' || playing || !state.data) return;
+            const now = document.querySelector('.verse.active'), box = now && now.getBoundingClientRect();
+            if (box && box.bottom > 90 && box.top < innerHeight * 0.7) return; // the chosen ayah is still in view
+            const top = [...document.querySelectorAll('.verse')].find(el => el.getBoundingClientRect().bottom > 90);
+            if (top) noteRead(state.surah, parseInt(top.id.slice(1)));
+        }, 700);
+    }, { passive: true });
+
+    function pauseResume() { if (!playing) return; if (paused) aud.play().catch(() => {}); else aud.pause(); paused = !paused; idleLabels(); drawMini(); }
+    function drawMini() {
+        document.body.classList.toggle('has-mini', playing);
+        const set = (id, t) => { if ($id(id).textContent !== t) $id(id).textContent = t; };
+        set('cont-play', playing && !paused ? '⏸' : '▶');
+        if (!playing) return;
+        set('mini-title', say(`سورة ${surahName(state.surah)}`, surahName(state.surah)));
+        set('mini-pause', paused ? '▶' : '⏸');
+    }
+    setInterval(() => { if (view !== 'read') drawMini(); }, 500);
+
+    // Ayah of the day: the same all day, read from the app's own text
+    const today = () => { const d = new Date(); return DAY_AYAT[Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5) % DAY_AYAT.length]; };
+    async function drawHome() {
+        const r = recent[0], s = r ? r.s : 1, [ds, dv, en] = today();
+        $id('home-title').textContent = say('القارئ برواية ورش', 'Warsh Quran Reader');
+        $id('cont-n').textContent = s; $id('cont-name').textContent = surahName(s);
+        $id('cont-label').textContent = r ? say('متابعة القراءة', 'Continue reading') : say('ابدأ القراءة', 'Start reading');
+        $id('cont-ayah').textContent = r ? say(`آية ${r.v}`, `Ayah ${r.v}`) : '';
+        $id('day-title').textContent = say('آية اليوم', 'Ayah of the day'); $id('day-ref').textContent = ayahRef(ds, dv);
+        $id('day-en').textContent = englishMode ? en : '';
+        $id('day-mark').classList.toggle('saved', bookmarks.some(b => b.s === ds && b.v === dv));
+        const label = (id, ar, e) => { $id(id).title = say(ar, e); $id(id).setAttribute('aria-label', say(ar, e)); };
+        label('day-mark', 'حفظ الآية', 'Bookmark this ayah'); label('day-share', 'مشاركة', 'Share'); label('cont-play', 'تشغيل', 'Play'); label('home-search', 'البحث', 'Search'); label('ix-search', 'البحث', 'Search'); label('mini-pause', 'إيقاف مؤقت أو استئناف', 'Pause or resume'); label('mini-stop', 'إيقاف', 'Stop');
+        drawMini();
+        if ($id('day-ar').dataset.of !== ds + ':' + dv) try {
+            const text = (await (await fetch(`data/${ds}.json`)).json()).verses[dv - 1];
+            $id('day-ar').textContent = text; $id('day-ar').dataset.of = ds + ':' + dv;
+        } catch (e) { $id('day-ar').textContent = ''; }
+    }
+    function openDay() { const [s, v] = today(); goTo(s, v); }
+    function markDay() {
+        const [s, v] = today(), i = bookmarks.findIndex(b => b.s === s && b.v === v);
+        if (i >= 0) bookmarks.splice(i, 1); else bookmarks.push({ s, v, name: SURAH_EN[s - 1] });
+        localStorage.setItem('warsh_bookmarks', JSON.stringify(bookmarks)); renderBMList(); drawHome(); if (state.data) render();
+    }
+    async function shareDay() {
+        const [s, v, en] = today(), text = `${$id('day-ar').textContent}\n${englishMode ? en + '\n' : ''}(${ayahRef(s, v)} - ${say('رواية ورش', 'Warsh')})`;
+        try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $id('day-title').textContent = say('✓ تم النسخ', '✓ Copied'); setTimeout(drawHome, 1500); } } catch (e) {}
+    }
+
+    const IX_TABS = [['surah', 'السور', 'Surah'], ['page', 'الصفحات', 'Page'], ['juz', 'الأجزاء', 'Juz'], ['hizb', 'الأحزاب', 'Hizb']];
+    function setIxTab(t) { ixTab = t; drawIndex(); const on = $id('ix-list').querySelector('[aria-current]'), top = $id('ix-tabs').offsetTop; if (window.scrollY > top) window.scrollTo(0, top); if (on && t !== 'surah') on.scrollIntoView({ block: 'center' }); }
+    function drawIndex() {
+        const chip = (text, s, v) => `<button onclick="goTo(${s}, ${v})">${text}</button>`;
+        $id('ix-title').textContent = say('الفهرس', 'Index');
+        $id('ix-recent-box').style.display = recent.length ? '' : 'none';
+        $id('ix-recent-label').textContent = say('آخر قراءة', 'Last read'); $id('ix-recent').innerHTML = recent.map(r => chip(ayahRef(r.s, r.v), r.s, r.v)).join('');
+        $id('ix-quick-label').textContent = say('روابط سريعة', 'Quick links'); $id('ix-quick').innerHTML = QUICK.map(s => chip(surahName(s), s, 1)).join('');
+        $id('ix-tabs').innerHTML = IX_TABS.map(([k, ar, en]) => `<button role="tab" aria-selected="${k === ixTab}" onclick="setIxTab('${k}')">${say(ar, en)}</button>`).join('');
+        $id('ix-goto').classList.toggle('show', ixTab === 'page'); $id('ix-page').placeholder = say('رقم الصفحة (1 - 604)', 'Page number (1 - 604)'); $id('ix-page').setAttribute('aria-label', $id('ix-page').placeholder); $id('ix-go').textContent = say('اذهب', 'Go');
+        const now = recent[0] ? [recent[0].s, recent[0].v] : [1, 1];
+        const row = (n, title, small, ar, [s, v], on, long) => `<button class="ix-row"${on ? ' aria-current="true"' : ''} onclick="goTo(${s}, ${v})"><span class="n">${n}</span><span class="t"><strong>${title}</strong><small>${small}</small></span>${ar ? `<span class="ar${long ? ' long' : ''}" lang="ar">${ar}</span>` : ''}</button>`;
+        const last = list => list.reduce((k, p, i) => atOrBefore(p, now) ? i : k, 0);
+        let html;
+        if (ixTab === 'surah') html = SURAH_INFO.map(([type, meaning, page], i) => { const place = type === 'm' ? say('مكية', 'Makkan') : say('مدنية', 'Madinan'); return row(i + 1, englishMode ? surahName(i + 1) : `<span class="name">سورة ${surahName(i + 1)}</span>`, say(place, `${meaning} · ${place} · p. ${page}`), englishMode ? surahNameAr(i + 1) : `<span class="p" style="font-family:var(--ui);font-size:0.65em">صفحة ${page}</span>`, [i + 1, 1], i + 1 === now[0]); }).join('');
+        else if (ixTab === 'page') { const on = last(PAGES); html = PAGES.map((p, i) => row(i + 1, say(`صفحة ${i + 1}`, `Page ${i + 1}`), ayahRef(...p), '', p, i === on)).join(''); }
+        else if (ixTab === 'juz') { const list = QUARTERS.filter((_, i) => i % 8 === 0), on = last(list); html = list.map((q, i) => row(i + 1, say(`الجزء ${i + 1}`, `Juz ${i + 1}`), ayahRef(q[0], q[1]), q[2], q, i === on, true)).join(''); }
+        else { const on = last(QUARTERS); html = QUARTERS.map((q, i) => (i % 4 ? '' : `<div class="ix-head">${say(`الحزب ${i / 4 + 1}`, `Hizb ${i / 4 + 1}`)}</div>`) + row(['1', '¼', '½', '¾'][i % 4], [say('البداية', 'Start'), say('الربع', 'Quarter'), say('النصف', 'Half'), say('ثلاثة أرباع', 'Three quarters')][i % 4], ayahRef(q[0], q[1]), q[2], q, i === on, true)).join(''); }
+        $id('ix-list').innerHTML = html;
+    }
+
+    function drawMore() {
+        $id('more-title').textContent = say('المزيد', 'More');
+        const on = say('مفعّل', 'On'), dark = document.body.classList.contains('dark');
+        const rows = [['🔍', 'البحث', 'Search', "togglePanel('search-panel')"], ['💾', 'الصوت المحفوظ', 'Saved audio', "togglePanel('store-panel')"], ['📖', 'أحكام التجويد', 'Tajweed rules', "togglePanel('legend-panel')"], ['⚙', 'إعدادات العرض', 'Display settings', "togglePanel('typo-panel')"],
+            ['🌗', 'الوضع الليلي', 'Dark mode', 'toggleTheme(); drawMore()', dark], [say('EN', 'ع'), 'English', 'العربية', 'toggleEnglishMode()'], ['Aa', 'النطق اللاتيني', 'Transliteration', 'toggleTranslitMode(); drawMore()', translitMode], ['⛶', 'القراءة بشاشة كاملة', 'Read in full screen', "setView('read'); toggleFullScreen()"],
+            ['ⓘ', 'عن التطبيق', 'About', "togglePanel('about-panel')"], ['✉', 'اتصل بنا', 'Contact us', "togglePanel('contact-panel')"]];
+        $id('more-list').innerHTML = rows.map(([icon, ar, en, act, state]) => `<button class="more-row" onclick="${act}"><i>${icon}</i><span>${say(ar, en)}</span>${state ? `<b>${on}</b>` : ''}</button>`).join('');
+    }
+    function drawScreens() {
+        const names = { home: ['الرئيسية', 'Home'], index: ['السور', 'Surahs'], marks: ['العلامات', 'Bookmarks'], more: ['المزيد', 'More'] };
+        document.querySelectorAll('#tabbar button').forEach(b => { b.querySelector('span').textContent = say(...names[b.dataset.go]); if (b.dataset.go === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+        $id('marks-title').textContent = say('العلامات المرجعية', 'Bookmarks');
+        if (view === 'home') drawHome(); else if (view === 'index') drawIndex(); else if (view === 'marks') renderBMList(); else if (view === 'more') drawMore();
+    }
 
     // ===== SAVED AUDIO =====
     // Audio is kept as ordinary mp3 files in a folder the user chooses (which may be one that a cloud app syncs):
